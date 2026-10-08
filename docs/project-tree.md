@@ -1,5 +1,30 @@
 # Final project tree
 
+## Isolated frontend visual preview
+
+```text
+src/BashaHishab.Web/
+├── Controllers/DesignPreviewController.cs
+├── ViewModels/Design/DesignCatalog.cs
+├── Views/Design/                 Index.cshtml, Page.cshtml
+├── Views/Shared/Components/Design/
+│   ├── DesignShell.razor         Shared preview navigation and layout
+│   ├── DesignContent.razor       Role-specific screen compositions
+│   ├── DesignHomes.razor         Fictional marketplace cards
+│   ├── DesignWizard.razor        Guided creation preview
+│   ├── DesignVerification.razor  Private evidence placeholders
+│   ├── DesignMoney.razor         Financial presentation examples
+│   ├── DesignRecords.razor       Review and record lists
+│   └── DesignInformation.razor   Public informational content
+└── wwwroot/design/               preview.css, preview.js
+scripts/export-design-preview.ps1
+tests/BashaHishab.IntegrationTests/DesignPreviewTests.cs
+docs/frontend-visual-preview.md
+artifacts/design-preview/         Generated offline site and ZIP; ignored by Git
+```
+
+These anonymous, noindex preview pages use only explicitly fictional fixtures. They do not replace authenticated application screens or introduce persistence.
+
 ## Rental-module increment
 
 All additions use the existing approved project/folder boundaries. No separate API project or persistence layer was introduced. Added implementation files:

@@ -1,0 +1,27 @@
+@using BashaHishab.Web.ViewModels.Design
+@namespace BashaHishab.Web.Views.Shared.Components.Design
+<a class="skip" href="#design-main">Skip to content</a>
+<div class="preview-ribbon"><a href="/design">← Design atlas</a><span>VISUAL PREVIEW · FICTIONAL DATA · NO LIVE ACTIONS</span><details class="perspective"><summary>@Page.Space perspective ⌄</summary><nav aria-label="Preview perspectives">@foreach (var space in new[] { "public", "tenant", "owner", "admin" }) { <a href="/design/@space/@(space == "public" ? "home" : "dashboard")">@space preview</a> }</nav></details></div>
+<header class="design-header"><a href="/design/public/home"><img src="/brand/bashahishab-logo.png" alt="BashaHishab home" width="204" height="64" /></a><nav aria-label="Primary"><a href="/design/public/marketplace">Find a home</a><a href="/design/public/how-it-works" class="desktop-link">How it works</a>@if (Page.Space == "public") { <a class="button quiet" href="/design/public/login">Log in</a><a class="button primary" href="/design/public/register">Get started ↗</a> } else { <a class="notification-link" href="@(Page.Space == "admin" ? "/design/admin/history" : $"/design/{Page.Space}/notifications")">@(Page.Space == "admin" ? "Activity" : "Updates") <span class="notification-dot"></span></a><a class="avatar" aria-label="Sample account" href="/design/@Page.Space/account">@(Page.Space == "tenant" ? "AR" : Page.Space == "owner" ? "FH" : "SA")</a> }</nav></header>
+<div class="design-layout @(Page.Space == "public" ? "public-space" : "")">
+@if (Page.Space != "public")
+{
+    <aside class="design-sidebar"><details class="mobile-navigation"><summary>Workspace menu</summary></details><div class="nav-content"><span class="eyebrow">@Page.Space WORKSPACE</span><nav aria-label="Workspace">@foreach (var group in DesignCatalog.Pages.Where(p => p.Space == Page.Space).GroupBy(p => p.Group)) { <div class="nav-group"><h2>@group.Key</h2>@foreach (var item in group) { <a href="@item.Url" class="@(item.Slug == Page.Slug ? "selected" : "")" aria-current="@(item.Slug == Page.Slug ? "page" : null)"><span class="nav-mark" aria-hidden="true">@(item.Kind is "dashboard" ? "◫" : item.Kind is "account" or "verification" ? "◇" : "·")</span>@NavLabel(item)</a> }</div> }</nav><div class="sidebar-bottom"><span class="brand-spark">✳</span><p>A little less admin.<br /><strong>A little more life.</strong></p></div></div></aside>
+}
+<main id="design-main" class="design-main" data-space="@Page.Space" data-screen="@Page.Kind">
+@if (Page.Kind != "home") { <div class="page-intro"><div><span class="eyebrow">@Page.Space / @Page.Group</span><h1>@Page.Title</h1><p>@Page.Description</p></div><span class="edition-label">DESIGN STUDY<br />BASHAHISHAB / 01</span></div> }
+<DesignContent Page="Page" />
+<footer class="design-footer"><span>BashaHishab · Tenancy &amp; Ledger</span><nav aria-label="Footer"><a href="/design/public/help">Help</a><a href="/design/public/privacy">Privacy</a><a href="/design/public/terms">Terms</a><a href="/design/public/contact">Contact</a><a href="/design">All screens ↗</a></nav></footer>
+</main></div>
+<dialog id="preview-dialog" aria-labelledby="dialog-title"><button class="dialog-close" type="button" data-close aria-label="Close dialog">×</button><span class="eyebrow">DESIGN PREVIEW</span><h2 id="dialog-title">Preview only</h2><p id="dialog-message">This demonstrates the interface. No information has been submitted or saved.</p><button class="button primary" type="button" data-close>Back to preview</button></dialog>
+<div class="toast" role="status" aria-live="polite" hidden></div>
+@code {
+    [Parameter, EditorRequired] public DesignPage Page { get; set; } = null!;
+    private static string NavLabel(DesignPage page) => page.Slug switch
+    {
+        "dashboard" => "Overview", "rental" => "My rental", "property" => "Property detail", "create" => "Add property / listing",
+        "notice" => "Notice & renewal", "saved" => "Saved homes", "searches" => "Saved searches", "staff" => "Staff permissions",
+        "ownership" => "Property authorization", "risk" => "Review flags", "history" => "Audit history", "receipt" => "Receipt preview",
+        _ => char.ToUpperInvariant(page.Slug[0]) + page.Slug[1..]
+    };
+}

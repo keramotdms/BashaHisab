@@ -1,0 +1,27 @@
+@using BashaHishab.Web.ViewModels.Design
+@namespace BashaHishab.Web.Views.Shared.Components.Design
+<section class="panel"><div class="toolbar"><label class="record-search">Find in this sample list<input type="search" data-record-search placeholder="Filter visible example records" /></label>@if (Page.Kind == "listings" && Page.Space == "owner") { <a class="button primary" href="/design/owner/create">Create a draft ↗</a> }</div>
+@if (Page.Kind == "staff") { <div class="inline-note">SuperAdmin perspective preview. Staff permission assignment is restricted to SuperAdmin; ordinary Admin access does not grant this authority.</div> }
+<div class="table-scroll"><table><caption>@Page.Title · fictional examples</caption><thead><tr><th>Record</th><th>Context</th><th>Status</th><th>Next step</th></tr></thead><tbody>@foreach (var row in Rows) { <tr data-record-row><td><strong>@row.Name</strong><small>@row.Detail</small></td><td>@row.Context</td><td><span class="pill @(row.Status.Contains("Pending", StringComparison.Ordinal) ? "amber" : "")">@row.Status</span></td><td>@if (row.Link is not null) { <a href="@row.Link">@row.Action ↗</a> } else { <button type="button" class="text-button" data-preview="@row.Action" data-message="This review shows a proposed interaction only. No record, role, lifecycle state or permission has changed.">@row.Action →</button> }</td></tr> }</tbody></table></div><p data-no-records hidden>No examples match this filter.</p><div class="inline-note">@Footnote</div></section>
+@code {
+[Parameter, EditorRequired] public DesignPage Page { get; set; } = null!;
+private sealed record Row(string Name, string Detail, string Context, string Status, string Action, string? Link = null);
+private string Footnote => Page.Kind switch {
+"tenants" => "Lookup results use masked contact details. The connected workflow checks authorization before tenant association.",
+"listings" => "An offer is separate from its unit. Moderation visibility does not override tenancy-based availability or listing lifecycle.",
+"history" => "History remains attributable and read-only. This example contains no actual account or financial activity.",
+"staff" => "Explicit permissions, least privilege and audit history apply. No self-service escalation is available.",
+"risk" => "Flags support manual review. They are not automated conclusions about a person or property.",
+_ => "Each action requires its own authorization and lifecycle checks. This catalogue only illustrates the interface." };
+private Row[] Rows => Page.Kind switch {
+"listings" when Page.Space == "admin" => [new("Rahman Villa · F1-B", "Offer L-125", "Property authorization", "Pending review", "Review metadata"), new("Courtyard Flat", "Offer L-128", "Report under review", "Hidden", "Review restore")],
+"listings" => [new("Rahman Villa · F1-B", "Offer L-125", "Vacant unit", "Draft", "Continue draft", "/design/owner/create"), new("Rahman Villa · F2-A", "Offer L-124", "Expected 1 December", "Coming soon", "View offer", "/design/public/listing")],
+"tenants" => [new("Amina Rahman", "01•••••••42 · a•••@example.invalid", "Rahman Villa · F2-A", "Associated", "Open tenancy", "/design/owner/tenancy")],
+"tenancies" => [new("T-124 · F2-A", "Amina Rahman · sample", "1 Jan – 30 Nov 2026", "Active", "Open rental", "/design/owner/tenancy"), new("Proposed F1-B rental", "Terms version 2", "1 Dec 2026 – 30 Nov 2027", "Awaiting agreement", "Review terms", "/design/owner/proposals")],
+"accounts" => [new("Amina Rahman", "Fictional account", "Tenant capability", "Approved", "Review account"), new("Farhan Hasan", "Fictional account", "Owner capability request", "Pending approval", "Review capability")],
+"staff" => [new("Sample reviewer", "Staff example", "Identity review permission", "Explicit access", "Review permissions")],
+"reports" => [new("Listing report R-04", "Sample: inaccurate information", "Courtyard Flat", "Pending review", "Review evidence"), new("Listing report R-03", "Sample: unavailable offer", "Green Corner", "Resolved", "Read resolution")],
+"risk" => [new("Possible duplicate property", "Manual flag · sample", "Holding 24 / Uttara", "Pending review", "Compare records")],
+"history" => [new("Listing hidden", "Sample moderator · reason retained", "Offer L-128", "Recorded", "Read event"), new("Capability request submitted", "Sample account · Owner requested", "Account example", "Recorded", "Read event")],
+_ => [] };
+}

@@ -1,5 +1,11 @@
 # BashaHishab
 
+## Interactive frontend prototype
+
+The normalized frontend visual preview is available locally at `/design`. It uses fictional records and browser-only demo state, not live application data. See [preview coverage and instructions](docs/frontend-visual-preview.md).
+
+The `gh-pages` branch contains the standalone prototype, including `BashaHishab-design-preview.zip`. Download and extract that ZIP on another computer, then open `index.html`; no .NET or SQL Server is needed. Repository access is required while the repository is private. A hosted Pages URL is usable only after GitHub Pages is enabled and deployed successfully.
+
 The confirmed rental role modules are now implemented: tenant association/setup boundary, tenancies, bills, payments/receipts, prepaid/deposit ledgers, maintenance, inquiries, agreements, collections, payout warnings and dependency-checked Admin role changes. See [module permissions, routes and verification](docs/rental-modules.md). Existing architecture and InitialSchema are unchanged. Actual invitation delivery needs an approved email provider; new account-deletion scope remains gated.
 
 After login, `/dashboard` opens the daily workspace; account settings remain at `/account/status`. Visitors can use the header Login/Create account controls, and signed-in users can access settings and sign out through the account menu. [Self-service account deletion scope](docs/account-deletion-scope.md) records the newly confirmed Admin-review and dependency-blocking requirements; request submission is not yet implemented.

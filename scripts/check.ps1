@@ -24,7 +24,7 @@ try {
 
     $nodeExecutable = Get-Command node -ErrorAction SilentlyContinue
     if ($nodeExecutable) {
-        $javascriptFiles = Get-ChildItem 'src/BashaHishab.Web/wwwroot/js' -Filter '*.js' -Recurse
+        $javascriptFiles = Get-ChildItem 'src/BashaHishab.Web/wwwroot/js', 'src/BashaHishab.Web/wwwroot/design' -Filter '*.js' -Recurse
         foreach ($javascriptFile in $javascriptFiles) {
             & $nodeExecutable.Source --check $javascriptFile.FullName
             if ($LASTEXITCODE -ne 0) {

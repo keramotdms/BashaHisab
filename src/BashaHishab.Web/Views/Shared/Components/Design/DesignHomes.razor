@@ -1,0 +1,15 @@
+@using BashaHishab.Web.ViewModels.Design
+@namespace BashaHishab.Web.Views.Shared.Components.Design
+<div class="home-grid" data-home-grid>
+@foreach (var home in DesignCatalog.Homes)
+{
+    <article class="home-card" data-home data-area="@(home.Area.ToLowerInvariant() + ", dhaka")" data-rent="@home.Rent" data-beds="@home.Beds" data-baths="@home.Baths" data-size="@home.Size" data-floor="@home.Floor" data-type="@home.Type" data-furnishing="@home.Furnishing" data-parking="@(home.Parking ? "yes" : "no")" data-date="@home.Available" data-amenities="lift,security" data-property-type="Residential">
+        <div class="home-art @home.Tone"><span class="pill">@(home.ComingSoon ? "Coming soon" : "Available now")</span><button type="button" class="save-home" aria-label="Save @home.Name" aria-pressed="@(Saved ? "true" : "false")">♡</button><div class="architecture" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></div><small>Illustrative architecture · Sample home</small></div>
+        <div class="home-body"><div class="home-price">৳@home.Rent.ToString("N0") <small>/ month</small></div><h2><a href="@($"/design/public/{DetailSlug(home)}")">@home.Name</a></h2><p>@home.Area, Dhaka</p><div class="home-facts"><span>@home.Beds beds</span><span>@home.Baths baths</span><span>@home.Size.ToString("N0") sq ft</span></div><div class="home-date">@(home.ComingSoon ? $"Expected from {home.Available}" : "Ready for your next chapter") <span>↗</span></div></div>
+    </article>
+}
+</div>
+<p data-no-homes hidden class="empty-preview">No sample homes match those filters. Try a different location or rent range.</p>
+@code { [Parameter] public bool Saved { get; set; } private static string DetailSlug(DesignHome home) => home.Tone switch { "sand" => "listing-courtyard", "clay" => "listing-green", "blue" => "listing-studio", _ => "listing" }; }
+
+
