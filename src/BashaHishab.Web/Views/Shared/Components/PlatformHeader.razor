@@ -1,0 +1,34 @@
+@using BashaHishab.Web.ViewModels.Accounts
+<header class="platform-header">
+    <div class="header-inner">
+        <BrandLogo />
+        <nav class="website-navigation" aria-label="Public website">
+            <a href="/listings">Explore</a><a href="/how-it-works">How it works</a><a href="/about">About</a><a href="/help">Help</a>
+        </nav>
+        <details class="website-mobile-menu"><summary>Menu</summary><nav aria-label="Mobile website navigation"><a href="/">Home</a><a href="/listings">Explore rentals</a><a href="/how-it-works">How it works</a><a href="/for-tenants">For tenants</a><a href="/for-landlords">For landlords</a><a href="/about">About</a><a href="/help">Help</a><a href="/contact">Contact</a></nav></details>
+        <nav class="header-links" aria-label="Main navigation">
+            @if (Actor is not null)
+            {
+                <a href="/dashboard" class="@(Path == "/dashboard" ? "active" : "")">Dashboard</a>
+                <details class="account-menu"><summary class="account-link"><UiIcon Name="users" /> <span>@WorkspacePresentation.Name(Actor) account</span><span aria-hidden="true">⌄</span></summary>
+                    <div class="account-menu-panel"><a href="/account/status">Account settings</a><a href="/account/change-password">Change password</a>
+                        <form action="/account/logout" method="post"><input type="hidden" name="__RequestVerificationToken" value="@AntiforgeryToken" /><button type="submit">Sign out</button></form>
+                    </div>
+                </details>
+            }
+            else
+            {
+                <a href="/account/login" class="btn btn-outline-primary">Login</a>
+                <details class="account-menu"><summary class="btn btn-primary header-cta">Create account <span aria-hidden="true">⌄</span></summary>
+                    <div class="account-menu-panel"><a href="/account/register/tenant">Tenant / renter account</a><a href="/account/register/landlord">Owner account</a></div>
+                </details>
+            }
+        </nav>
+    </div>
+</header>
+@code {
+    [Parameter] public BusinessActor? Actor { get; set; }
+    [Parameter] public string Path { get; set; } = "";
+    [Parameter] public string? AntiforgeryToken { get; set; }
+}
+

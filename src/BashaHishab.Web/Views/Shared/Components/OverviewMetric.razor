@@ -1,0 +1,7 @@
+<section class="metric-card"><div class="metric-top"><span>@Label</span><span class="metric-icon"><UiIcon Name="@Icon" /></span></div><strong>@Value.ToString("N0")</strong><p>@Description</p></section>
+@code {
+    [Parameter] public string Label { get; set; } = "";
+    [Parameter] public long Value { get; set; }
+    [Parameter] public string Icon { get; set; } = "grid";
+    [Parameter] public string Description { get; set; } = "Recorded in the platform";
+}

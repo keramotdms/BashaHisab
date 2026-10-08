@@ -1,0 +1,7 @@
+@model BashaHishab.Application.Common.ValidationResult
+@{ ViewData["Title"] = "Listing state was not changed"; }
+<h1>Listing state was not changed</h1>
+<ul role="alert">
+@foreach (var issue in Model.Issues) { <li>@issue.Message</li> }
+</ul>
+<p><a asp-action="Index">Review my listings before trying again</a></p>

@@ -1,0 +1,5 @@
+@model long
+@{ ViewData["Title"] = "Start inquiry"; }
+<div class="dashboard-heading"><div><span class="eyebrow">LISTING @Model</span><h1>Start a conversation.</h1><p>An inquiry does not reserve the unit or create a tenancy.</p></div></div>
+<form method="post" class="dashboard-panel">@Html.AntiForgeryToken()<label for="body">Your message</label><textarea id="body" name="Body" class="form-control" maxlength="2000" required rows="5"></textarea><button class="btn btn-primary mt-3">Send inquiry</button></form>
+

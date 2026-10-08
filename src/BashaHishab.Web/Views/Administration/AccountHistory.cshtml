@@ -1,0 +1,5 @@
+@model BashaHishab.Application.Administration.AccountHistoryPage
+@{ ViewData["Title"] = "Account lifecycle history"; }
+<h1>Account lifecycle history</h1>
+<a asp-controller="AdminAccounts" asp-action="Details" asp-route-id="@Model.Query.AccountId">Back to account</a>
+<partial name="~/Views/Administration/_AccountHistory.cshtml" model="Model" />

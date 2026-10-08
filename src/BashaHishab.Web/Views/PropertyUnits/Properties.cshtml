@@ -1,0 +1,28 @@
+@model BashaHishab.Application.PropertyUnits.OwnerPropertyPage
+@{ ViewData["Title"] = "My properties"; }
+<h1>My properties</h1>
+<a asp-controller="OwnerProperties" asp-action="Create" class="btn btn-primary mb-3">Create property</a>
+<p>@Model.Total properties · Page @Model.Query.Page</p>
+@if (Model.Items.Count == 0)
+{ <component type="typeof(EmptyState)" render-mode="Static" param-Title='@("No properties on this page.")' param-Description='@("Create a property to start managing your units and listings.")' param-Icon='@("building")' /> }
+else
+{
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Property</th><th>Area</th><th>City / Town</th><th>Address</th><th>Units</th></tr></thead>
+            <tbody>
+            @foreach (var property in Model.Items)
+            {
+                <tr><td>@property.Name</td><td>@property.Area</td><td>@property.CityTown</td><td>@property.Address</td>
+                    <td><a asp-controller="OwnerProperties" asp-action="Units" asp-route-propertyId="@property.Id">View units</a></td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+<nav aria-label="Property pages">
+    @if (Model.Query.Page > 1)
+    { <a asp-action="Index" asp-route-page="@(Model.Query.Page - 1)" asp-route-pageSize="@Model.Query.PageSize">Previous</a> }
+    @if ((long)Model.Query.Page * Model.Query.PageSize < Model.Total)
+    { <a asp-action="Index" asp-route-page="@(Model.Query.Page + 1)" asp-route-pageSize="@Model.Query.PageSize">Next</a> }
+</nav>

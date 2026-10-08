@@ -1,0 +1,9 @@
+@model BashaHishab.Application.Inquiries.InquiryDetails
+@{ ViewData["Title"] = "Inquiry"; var i = Model.Inquiry; }
+<div class="dashboard-heading"><div><span class="eyebrow">INQUIRY @i.Id</span><h1>@i.Title</h1><p>Thread: @i.Status · Listing: @i.ListingStatus</p></div></div>
+<section class="dashboard-panel">@foreach (var m in Model.Messages) { <article class="dashboard-row"><div><strong>@m.Sender</strong><small>@m.SentAt.ToString("yyyy-MM-dd HH:mm") UTC</small><p class="text-break">@m.Body</p></div></article> }
+@if (i.Status == "Open") { <form method="post" action="/inquiries/@i.Id/post">@Html.AntiForgeryToken()<input type="hidden" name="ExpectedVersion" value="@i.Version" /><label for="body">Reply</label><textarea id="body" name="Body" maxlength="2000" required rows="4" class="form-control"></textarea><button class="btn btn-primary mt-3">Send reply</button></form> }
+<form method="post" action="/inquiries/@i.Id/transition" class="mt-3">@Html.AntiForgeryToken()<input type="hidden" name="ExpectedVersion" value="@i.Version" /><input type="hidden" name="Reopen" value='@(i.Status == "Closed" ? "true" : "false")' /><button class="btn btn-outline-primary">@(i.Status == "Open" ? "Close thread" : "Request reopening")</button><p>Reopening requires a currently publicly eligible listing.</p></form></section>
+<partial name="~/Views/Shared/ModulePagination.cshtml" model="@((Model.Page, Model.TotalMessages))" />
+<partial name="~/Views/Shared/ModuleHistory.cshtml" model="Model.History" />
+

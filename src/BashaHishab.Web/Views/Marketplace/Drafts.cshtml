@@ -1,0 +1,27 @@
+@model BashaHishab.Application.Marketplace.DraftPage
+@{ ViewData["Title"] = "My Draft listings"; }
+<h1>My Draft listings</h1>
+@if (TempData["PublicationMessage"] is string message)
+{ <p class="alert alert-success" role="status">@message</p> }
+<p><a asp-controller="OwnerProperties" asp-action="Index">Choose a unit from my properties to create a Draft</a></p>
+<p>@Model.Total Drafts · Page @Model.Query.Page</p>
+@if (Model.Items.Count == 0)
+{ <p>No Draft listings on this page.</p> }
+else
+{
+    <div class="table-responsive"><table class="table">
+        <thead><tr><th>Title</th><th>Property / unit</th><th>Rent (BDT)</th><th>Availability</th><th>Available from</th><th></th></tr></thead>
+        <tbody>@foreach (var draft in Model.Items)
+        {
+            <tr><td>@draft.Title</td><td>@draft.PropertyName · @draft.UnitLabel</td><td>@draft.AdvertisedRent.ToString("0.00")</td>
+            <td>@draft.AvailabilityStatus</td><td>@draft.AvailableFrom?.ToString("yyyy-MM-dd")</td>
+            <td><a asp-action="Details" asp-route-listingId="@draft.Id">View Draft</a></td></tr>
+        }</tbody>
+    </table></div>
+}
+<nav aria-label="Draft pages">
+@if (Model.Query.Page > 1)
+{ <a asp-action="Index" asp-route-page="@(Model.Query.Page - 1)" asp-route-pageSize="@Model.Query.PageSize">Previous</a> }
+@if ((long)Model.Query.Page * Model.Query.PageSize < Model.Total)
+{ <a asp-action="Index" asp-route-page="@(Model.Query.Page + 1)" asp-route-pageSize="@Model.Query.PageSize">Next</a> }
+</nav>

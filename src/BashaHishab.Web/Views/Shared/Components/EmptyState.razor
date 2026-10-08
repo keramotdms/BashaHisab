@@ -1,0 +1,6 @@
+<div class="empty-state"><span class="empty-state-icon"><UiIcon Name="@Icon" /></span><h2>@Title</h2><p>@Description</p></div>
+@code {
+    [Parameter] public string Title { get; set; } = "Nothing here yet";
+    [Parameter] public string Description { get; set; } = "";
+    [Parameter] public string Icon { get; set; } = "search";
+}

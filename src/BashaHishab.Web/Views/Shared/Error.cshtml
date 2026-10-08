@@ -1,0 +1,7 @@
+@model BashaHishab.Web.ViewModels.ErrorViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+<h1>@Model.StatusCode — @Model.Title</h1>
+<p>@Model.Message</p>
+<p class="small text-body-secondary">Request reference: @Model.TraceId</p>

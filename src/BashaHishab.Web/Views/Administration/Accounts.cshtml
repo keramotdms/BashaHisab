@@ -1,0 +1,61 @@
+@model BashaHishab.Application.Administration.AccountPage
+@{ ViewData["Title"] = "Accounts"; }
+<h1>Accounts</h1>
+<p>Open an account to approve its assigned role or enable/disable access. Enabling or disabling requires a reason and preserves lifecycle history.</p>
+<form asp-controller="AdminAccounts" asp-action="Index" method="get" class="row g-3 mb-4">
+    <div class="col-sm-3">
+        <label for="role" class="form-label">Role</label>
+        <select id="role" name="Role" class="form-select">
+            <option value="">All roles</option>
+            @foreach (var role in Enum.GetValues<BashaHishab.Domain.Accounts.AccountRole>())
+            { <option value="@role" selected="@(Model.Query.Role == role)">@role</option> }
+        </select>
+    </div>
+    <div class="col-sm-3">
+        <label for="approval" class="form-label">Approval</label>
+        <select id="approval" name="Approval" class="form-select">
+            <option value="">All approval states</option>
+            <option value="PendingApproval" selected="@(Model.Query.Approval == BashaHishab.Domain.Accounts.AccountApproval.PendingApproval)">Pending Approval</option>
+            <option value="Approved" selected="@(Model.Query.Approval == BashaHishab.Domain.Accounts.AccountApproval.Approved)">Approved</option>
+        </select>
+    </div>
+    <div class="col-sm-3">
+        <label for="enabled" class="form-label">Access state</label>
+        <select id="enabled" name="Enabled" class="form-select">
+            <option value="">All access states</option>
+            <option value="true" selected="@(Model.Query.Enabled == true)">Enabled</option>
+            <option value="false" selected="@(Model.Query.Enabled == false)">Disabled</option>
+        </select>
+    </div>
+    <input type="hidden" name="PageSize" value="@Model.Query.PageSize" />
+    <div class="col-sm-3 align-self-end"><button class="btn btn-primary" type="submit">Filter accounts</button></div>
+</form>
+<p>@Model.Total accounts · Page @Model.Query.Page</p>
+@if (Model.Items.Count == 0)
+{ <component type="typeof(EmptyState)" render-mode="Static" param-Title='@("No accounts match these filters.")' param-Description='@("Try a different role, approval or access-state filter.")' param-Icon='@("users")' /> }
+else
+{
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Name</th><th>Role</th><th>Approval</th><th>Access</th><th>Email</th><th>Phone</th><th>Review</th></tr></thead>
+            <tbody>
+            @foreach (var account in Model.Items)
+            {
+                <tr><td>@account.FullName</td><td>@account.PrimaryRole</td><td>@(account.ApprovalStatus == "PendingApproval" ? "Pending Approval" : account.ApprovalStatus)</td>
+                    <td>@(account.IsEnabled ? "Enabled" : "Disabled")</td><td>@account.Email</td><td>@account.PhoneNumber</td>
+                    <td><a asp-controller="AdminAccounts" asp-action="Details" asp-route-id="@account.Id">Review / moderate account</a></td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+<nav aria-label="Account pages">
+    @if (Model.Query.Page > 1)
+    {
+        <a asp-action="Index" asp-route-page="@(Model.Query.Page - 1)" asp-route-pageSize="@Model.Query.PageSize" asp-route-role="@Model.Query.Role" asp-route-approval="@Model.Query.Approval" asp-route-enabled="@Model.Query.Enabled">Previous</a>
+    }
+    @if ((long)Model.Query.Page * Model.Query.PageSize < Model.Total)
+    {
+        <a asp-action="Index" asp-route-page="@(Model.Query.Page + 1)" asp-route-pageSize="@Model.Query.PageSize" asp-route-role="@Model.Query.Role" asp-route-approval="@Model.Query.Approval" asp-route-enabled="@Model.Query.Enabled">Next</a>
+    }
+</nav>

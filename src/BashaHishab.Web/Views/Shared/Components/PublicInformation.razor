@@ -1,0 +1,39 @@
+@using BashaHishab.Web.ViewModels.PublicWebsite
+<div class="website-container information-layout">
+    <header class="information-heading">
+        <p class="website-eyebrow">@Page.Category</p>
+        <h1>@Page.Title</h1>
+        <p class="website-lead">@Page.Introduction</p>
+        @if (Page.Policy) { <p class="policy-date">Last updated: 6 October 2026</p> }
+    </header>
+    <div class="information-body">
+        <nav class="article-navigation" aria-label="On this page"><span>On this page</span>
+            @foreach (var section in Page.Sections) { <a href="#@section.Id">@section.Title</a> }
+        </nav>
+        <article class="information-article">
+            @if (Page.Slug == "privacy") { <p class="operator-note">Operator: <strong>@Settings.OperatorName</strong></p> }
+            @if (Page.Slug == "contact")
+            {
+                <section class="contact-addresses" aria-label="Public contact details">
+                    <h2>Support</h2>
+                    @if (Settings.SupportEmail is { } support) { <a href="@("mailto:" + support)">@support</a> }
+                    else { <p>Our public support address is being finalized. In the meantime, the <a href="/help">Help page</a> explains the current account and rental workflows.</p> }
+                    <h2>Privacy questions</h2>
+                    @if (Settings.PrivacyEmail is { } privacy) { <a href="@("mailto:" + privacy)">@privacy</a> }
+                    else { <p>A public privacy contact has not been published yet. Please check this page for updates.</p> }
+                </section>
+            }
+            @foreach (var section in Page.Sections)
+            {
+                <section id="@section.Id"><h2>@section.Title</h2>
+                    @foreach (var paragraph in section.Paragraphs) { <p>@paragraph</p> }
+                </section>
+            }
+            <div class="article-next"><p>Ready for your next step?</p><a href="/listings" class="btn btn-primary">Explore rentals</a><a href="/help">Visit Help →</a></div>
+        </article>
+    </div>
+</div>
+@code {
+    [Parameter, EditorRequired] public PublicPage Page { get; set; } = default!;
+    [Parameter, EditorRequired] public PublicWebsiteSettings Settings { get; set; } = default!;
+}

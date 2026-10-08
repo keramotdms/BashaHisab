@@ -1,0 +1,8 @@
+@model BashaHishab.Web.ViewModels.Marketplace.DraftFormPage
+@{ ViewData["Title"] = "Edit Draft listing"; }
+<h1>Edit Draft listing</h1>
+<p>@Model.Unit.PropertyName · @Model.Unit.UnitLabel</p>
+<p><a asp-action="Details" asp-route-listingId="@Model.ListingId">Reload current Draft details</a></p>
+<form asp-action="Edit" asp-route-listingId="@Model.ListingId" method="post" class="col-md-7">
+    <partial name="~/Views/Marketplace/_DraftFields.cshtml" model="Model" />
+</form>

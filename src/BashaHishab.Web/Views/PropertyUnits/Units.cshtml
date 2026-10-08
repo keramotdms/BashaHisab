@@ -1,0 +1,34 @@
+@model BashaHishab.Application.PropertyUnits.OwnerUnitPage
+@{ ViewData["Title"] = "Property units"; }
+<h1>Units · @Model.Property.Name</h1>
+<p>@Model.Property.Address · @Model.Property.Area · @Model.Property.CityTown</p>
+<p><a asp-controller="OwnerProperties" asp-action="Index">My properties</a></p>
+<a asp-controller="OwnerProperties" asp-action="CreateUnit" asp-route-propertyId="@Model.Property.Id" class="btn btn-primary mb-3">Create unit</a>
+<p>@Model.Total units · Page @Model.Query.Page</p>
+@if (Model.Items.Count == 0)
+{ <p>No units on this page.</p> }
+else
+{
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Unit</th><th>Default rent (BDT)</th><th>Type</th><th>Bedrooms</th><th>Bathrooms</th><th>Size (sq ft)</th><th>Occupancy</th></tr></thead>
+            <tbody>
+            @foreach (var unit in Model.Items)
+            {
+                <tr><td>@unit.UnitLabel</td><td>@unit.DefaultRent.ToString("0.00")</td><td>@unit.PropertyType</td>
+                    <td>@unit.Bedrooms</td><td>@unit.Bathrooms</td><td>@unit.Size</td><td>@(unit.IsOccupied ? "Occupied" : "Vacant")
+                    @if (!unit.IsOccupied)
+                    { <a asp-controller="OwnerDraftListings" asp-action="Create" asp-route-unitId="@unit.Id">Create Draft listing</a> }
+                    <a href="/tenancies/create/@unit.Id">Create tenancy</a>
+                    </td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+<nav aria-label="Unit pages">
+    @if (Model.Query.Page > 1)
+    { <a asp-action="Units" asp-route-propertyId="@Model.Property.Id" asp-route-page="@(Model.Query.Page - 1)" asp-route-pageSize="@Model.Query.PageSize">Previous</a> }
+    @if ((long)Model.Query.Page * Model.Query.PageSize < Model.Total)
+    { <a asp-action="Units" asp-route-propertyId="@Model.Property.Id" asp-route-page="@(Model.Query.Page + 1)" asp-route-pageSize="@Model.Query.PageSize">Next</a> }
+</nav>

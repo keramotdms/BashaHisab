@@ -1,0 +1,5 @@
+@model BashaHishab.Application.Accounts.TenantCreated
+@{ ViewData["Title"] = "Tenant created"; }
+<div class="dashboard-heading"><div><h1>Tenant account created.</h1><p>@Model.InvitationStatus · Pending Admin approval</p></div></div>
+<form method="post" action="/owner/tenants/@Model.Id/send-invitation">@Html.AntiForgeryToken()<button class="btn btn-primary">Send setup invitation</button></form><a href="/owner/tenants">Return to tenant search</a>
+

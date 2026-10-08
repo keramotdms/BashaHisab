@@ -1,0 +1,11 @@
+@model BashaHishab.Application.Tenancies.TenancyUnit
+@{ ViewData["Title"] = "Create tenancy"; }
+<div class="dashboard-heading"><div><span class="eyebrow">OWNER / @Model.Property · @Model.Label</span><h1>Start a rental relationship.</h1><p>Associate an existing tenant with this owned unit.</p></div></div>
+<p><a href="/owner/tenants?unitId=@Model.Id">Search tenants and select an account</a></p>
+<form method="post" class="dashboard-panel">@Html.AntiForgeryToken()
+<label for="tenantId">Selected tenant account reference</label><input id="tenantId" name="TenantId" class="form-control" value="@Context.Request.Query["tenantId"]" required maxlength="450" />
+<label for="startDate">Effective start date</label><input id="startDate" name="StartDate" type="date" class="form-control" required />
+<label for="rent">Agreed monthly rent (BDT)</label><input id="rent" name="AgreedRent" type="number" min="0.01" step="0.01" class="form-control" required />
+<label for="day">Billing day (1–28)</label><input id="day" name="BillingDay" type="number" min="1" max="28" class="form-control" required />
+<button class="btn btn-primary mt-3">Create tenancy</button><p>Future starts remain Pending. Active occupancy closes any Published listing atomically.</p></form>
+

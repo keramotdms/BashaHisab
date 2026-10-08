@@ -1,0 +1,29 @@
+@model BashaHishab.Application.Marketplace.PublicListingDetails
+@using BashaHishab.Application.Marketplace
+@{ ViewData["Title"] = Model.Title; ViewData["PublicDocument"] = true; ViewData["Description"] = $"{Model.Title} in {Model.Area}, {Model.CityTown}. View this rental's unit information and images."; }
+<p><a asp-action="Index">Browse rentals</a></p>
+<div class="detail-header">
+    <div><span class="eyebrow">RENTAL DETAILS</span><h1>@Model.Title</h1><p class="page-description">@Model.Address · @Model.Area · @Model.CityTown</p></div>
+    <div class="detail-price"><strong>BDT @Model.AdvertisedRent.ToString("N2")</strong><span>per month</span></div>
+</div>
+<div class="detail-gallery">
+@if (Model.Images.Count == 0)
+{ <div class="bg-light text-muted p-4 text-center mb-3">Listing image unavailable</div> }
+@foreach (var image in Model.Images)
+{ <partial name="~/Views/Marketplace/_ListingImage.cshtml" model="image" /> }
+</div>
+<section class="detail-panel">
+<h2>About this rental</h2>
+<dl class="row">
+    <dt class="col-sm-3">Property type</dt><dd class="col-sm-9">@Model.PropertyType</dd>
+    <dt class="col-sm-3">Bedrooms</dt><dd class="col-sm-9">@Model.Bedrooms</dd>
+    <dt class="col-sm-3">Bathrooms</dt><dd class="col-sm-9">@Model.Bathrooms</dd>
+    <dt class="col-sm-3">Size (sq ft)</dt><dd class="col-sm-9">@(Model.Size?.ToString() ?? "Not specified")</dd>
+    <dt class="col-sm-3">Availability</dt><dd class="col-sm-9">@Model.AvailabilityStatus · from @Model.AvailableFrom.ToString("yyyy-MM-dd")</dd>
+    <dt class="col-sm-3">For whom</dt><dd class="col-sm-9">@string.Join(", ", Model.Audiences.Select(DraftRules.AudienceValue))</dd>
+    <dt class="col-sm-3">Owner</dt><dd class="col-sm-9">@Model.OwnerDisplayName</dd>
+</dl>
+</section>
+<section class="detail-panel"><h2>Description</h2><p class="detail-description">@Model.Description</p></section>
+@if (User.IsInRole("tenant")) { <a href="/inquiries/create/@Model.Id" class="btn btn-primary">Ask about this rental</a> }
+else if (User.Identity?.IsAuthenticated != true) { <a href="/account/login?returnUrl=@Uri.EscapeDataString("/inquiries/create/" + Model.Id)" class="btn btn-primary">Sign in as a tenant to inquire</a> }

@@ -1,0 +1,9 @@
+@model BashaHishab.Application.Common.ModulePage<BashaHishab.Application.Tenancies.TenancySummary>
+@{ ViewData["Title"] = "Tenancies"; }
+<div class="dashboard-heading"><div><span class="eyebrow">YOUR RENTAL RELATIONSHIPS</span><h1>Tenancies</h1><p>Current occupancy and preserved history.</p></div></div>
+@if (Model.Items.Count == 0) { <component type="typeof(EmptyState)" render-mode="Static" param-Title='@("No tenancies yet")' param-Description='@("A tenancy appears here once an owner associates a tenant with a unit.")' /> }
+else { <div class="table-responsive"><table class="table"><thead><tr><th>Property / unit</th><th>Status</th><th>Start</th><th>Agreed rent (BDT)</th><th></th></tr></thead><tbody>
+@foreach (var t in Model.Items) { <tr><td>@t.Property · @t.Unit</td><td>@t.Status</td><td>@t.StartDate</td><td>@t.Rent.ToString("N2")</td><td><a href="/tenancies/@t.Id">Open tenancy</a></td></tr> }
+</tbody></table></div> }
+<partial name="~/Views/Shared/ModulePagination.cshtml" model='@((Model.Page, Model.Total))' />
+

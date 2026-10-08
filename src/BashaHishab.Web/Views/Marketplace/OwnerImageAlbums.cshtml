@@ -1,0 +1,11 @@
+@model BashaHishab.Application.Marketplace.OwnerAlbumPage
+@{ ViewData["Title"] = "My listing images"; }
+<h1>My listing images</h1>
+<p>@Model.Total listings · Page @Model.Query.Page</p>
+@foreach (var listing in Model.Items)
+{ <p><a asp-action="Manage" asp-route-listingId="@listing.Id">@listing.Title</a></p> }
+@if (Model.Items.Count == 0) { <p>No listings on this page.</p> }
+<nav aria-label="Listing image pages">
+@if (Model.Query.Page > 1) { <a asp-route-page="@(Model.Query.Page - 1)" asp-route-pageSize="@Model.Query.PageSize">Previous</a> }
+@if ((long)Model.Query.Page * Model.Query.PageSize < Model.Total) { <a asp-route-page="@(Model.Query.Page + 1)" asp-route-pageSize="@Model.Query.PageSize">Next</a> }
+</nav>

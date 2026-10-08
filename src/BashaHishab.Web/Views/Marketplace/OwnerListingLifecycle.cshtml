@@ -1,0 +1,29 @@
+@model BashaHishab.Application.Marketplace.OwnerListingStateDetails
+@using BashaHishab.Application.Marketplace
+@using BashaHishab.Domain.Marketplace
+@{ ViewData["Title"] = "Listing lifecycle"; }
+<h1>@Model.Listing.Title</h1>
+@if (TempData["LifecycleMessage"] is string message) { <p role="status">@message</p> }
+<p>@Model.Listing.PropertyName · @Model.Listing.UnitLabel</p>
+<p>State: @Model.Listing.Status</p>
+@if (Model.Listing.Status == ListingStatus.Hidden && Model.HideReason is not null)
+{ <p role="status">Hide reason: @Model.HideReason</p> }
+<p><a asp-action="Index">My listings</a> · <a asp-controller="OwnerListingImages" asp-action="Manage" asp-route-listingId="@Model.Listing.Id">Manage images</a></p>
+@if (Model.Listing.Status == ListingStatus.Draft)
+{ <p><a asp-controller="OwnerDraftListings" asp-action="Details" asp-route-listingId="@Model.Listing.Id">Review and publish this Draft</a></p> }
+@if (ListingLifecycleRules.Allows(Model.Listing.Status, OwnerListingCommand.Pause))
+{
+    <form asp-action="Pause" asp-route-listingId="@Model.Listing.Id" method="post" class="mb-3">
+        <input type="hidden" name="ExpectedVersion" value="@Model.ExpectedVersion" />
+        <button class="btn btn-secondary" type="submit">Pause listing</button>
+    </form>
+}
+@if (ListingLifecycleRules.Allows(Model.Listing.Status, OwnerListingCommand.Close))
+{
+    <form asp-action="Close" asp-route-listingId="@Model.Listing.Id" method="post">
+        <input type="hidden" name="ExpectedVersion" value="@Model.ExpectedVersion" />
+        <button class="btn btn-outline-danger" type="submit">Close listing</button>
+    </form>
+}
+@if (Model.Listing.Status is ListingStatus.Paused or ListingStatus.Closed)
+{ <p>This listing is excluded from public browse and details.</p> }

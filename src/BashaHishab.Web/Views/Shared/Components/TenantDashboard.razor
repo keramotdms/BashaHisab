@@ -1,0 +1,26 @@
+<div class="dashboard-heading">
+    <div><span class="eyebrow">TENANT / HOME</span><h1>A little more at home.</h1><p>Your rental, your requests and your next move. All in one place.</p></div>
+    <a href="/listings" class="btn btn-primary">Find a home</a>
+</div>
+<section class="dashboard-panel" aria-labelledby="my-rental-heading">
+    <div class="dashboard-section-heading"><div><span class="eyebrow">MY RENTAL</span><h2 id="my-rental-heading">Keep the everyday simple.</h2><p>Check your tenancy, payments and deposit history.</p></div><a href="/tenancies">Open my rental <UiIcon Name="arrow" /></a></div>
+    @if (Model.Rental is { } rental)
+    {
+        <dl class="rental-summary">
+            <div><dt>Outstanding bills</dt><dd>BDT @rental.OutstandingBills.ToString("N2")</dd></div>
+            <div><dt>Advance balance</dt><dd>BDT @rental.PrepaidBalance.ToString("N2")</dd></div>
+            <div><dt>Deposit balance</dt><dd>BDT @rental.DepositBalance.ToString("N2")</dd></div>
+        </dl>
+    }
+    else
+    { <p>Your rental summary is unavailable. Open your tenancy to view its records.</p> }
+    <div class="workspace-section-links"><a href="/bills">View bills</a><a href="/payments">Payments &amp; receipts</a><a href="/tenancies">Tenancy &amp; deposit history</a></div>
+</section>
+<div class="task-grid tenant-tasks">
+    <a class="task-card" href="/maintenance"><span class="task-icon"><UiIcon Name="home" /></span><h3>Something needs fixing?</h3><p>Open your maintenance requests and follow repair updates.</p><span class="task-link">Repairs &amp; maintenance <UiIcon Name="arrow" /></span></a>
+    <a class="task-card" href="/inquiries"><span class="task-icon"><UiIcon Name="users" /></span><h3>Keep the conversation going.</h3><p>Return to your rental inquiries and replies.</p><span class="task-link">Open messages <UiIcon Name="arrow" /></span></a>
+</div>
+<section class="dashboard-strip"><UiIcon Name="search" /><div><h2>Find your next home</h2><p>Explore rental offers by location, rent and the details that matter to you.</p></div><a href="/listings" class="btn btn-outline-primary">Browse rentals</a></section>
+@code {
+    [Parameter, EditorRequired] public BashaHishab.Web.ViewModels.Accounts.DashboardPage Model { get; set; } = null!;
+}

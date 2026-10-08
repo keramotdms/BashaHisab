@@ -1,0 +1,23 @@
+@model BashaHishab.Domain.Accounts.BusinessActor
+@{ ViewData["Title"] = "Account settings"; }
+<div class="dashboard-heading"><div><span class="eyebrow">ACCOUNT &amp; SECURITY</span><h1>Account settings</h1><p class="page-description">Manage your access and security separately from your daily work.</p></div><a href="/dashboard" class="btn btn-outline-primary">Back to dashboard</a></div>
+<section class="account-status-panel">
+<span class="eyebrow">YOUR ACCOUNT</span>
+<h2>@BashaHishab.Web.ViewModels.Accounts.WorkspacePresentation.Name(Model) account</h2>
+@if (Model.Approval == BashaHishab.Domain.Accounts.AccountApproval.PendingApproval)
+{
+    <p>Pending Approval. An Admin must approve your account and assigned role before you can perform business actions.</p>
+}
+else
+{
+    <p>Your account and role are approved.</p>
+}
+<a href="/account/change-password" class="btn btn-outline-primary">Change password</a>
+</section>
+<details class="feature-boundary"><summary>Capabilities &amp; identity verification <span class="feature-status">Not yet available</span></summary><p>Your account will support requesting another rental capability and managing identity verification here. Requests and private document submission are not available yet. Account approval is not proof of identity verification.</p><p>Keep using your current account; there is no need to create another account to prepare for these features.</p></details>
+<div class="workspace-actions">
+<form asp-action="Logout" asp-controller="Account" method="post" class="mt-3">
+    <button class="btn btn-secondary" type="submit">Sign out</button>
+</form>
+</div>
+<details class="deletion-policy"><summary>Account deletion <span class="feature-status">Not yet available</span></summary><div><p>Deletion requests require Admin review. Active tenancies, outstanding balances, pending claims and owned active listings must be resolved before a request can be submitted. Financial and lifecycle history will be preserved.</p><p>Request submission is not available yet.</p></div></details>

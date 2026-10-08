@@ -1,0 +1,44 @@
+@model BashaHishab.Web.ViewModels.Marketplace.OwnerImageAlbumView
+@{ ViewData["Title"] = "Manage listing images"; }
+<h1>Images · @Model.Album.Title</h1>
+<p><a asp-action="Index">My listing images</a></p>
+<p>JPEG or PNG · up to 4 MB per image · up to four images</p>
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+@foreach (var image in Model.Album.Images)
+{
+    <section class="border p-3 mb-3">
+        <h2 class="h5">Position @image.DisplayOrder</h2>
+        <partial name="~/Views/Marketplace/_ListingImage.cshtml" model="image" />
+        <form asp-action="Replace" asp-route-listingId="@Model.Album.ListingId" asp-route-imageId="@image.Id" method="post" enctype="multipart/form-data">
+            <label>Replacement image <input type="file" name="File" accept="image/jpeg,image/png" required /></label>
+            <label>Caption (optional) <input name="Caption" value="@image.Caption" maxlength="500" /></label>
+            <button class="btn btn-secondary" type="submit">Replace permanently</button>
+        </form>
+        <form asp-action="Remove" asp-route-listingId="@Model.Album.ListingId" asp-route-imageId="@image.Id" method="post" class="mt-2">
+            <p class="field-help">Replacing or removing this image permanently deletes the old file.</p>
+            <button class="btn btn-outline-danger" type="submit">Remove permanently</button>
+        </form>
+    </section>
+}
+@if (Model.Album.Images.Count < 4)
+{
+    <form asp-action="Upload" asp-route-listingId="@Model.Album.ListingId" method="post" enctype="multipart/form-data" class="mb-3">
+        <label>New image <input type="file" name="File" accept="image/jpeg,image/png" required /></label>
+        <label>Caption (optional) <input name="Caption" maxlength="500" /></label>
+        <button class="btn btn-primary" type="submit">Upload image</button>
+    </form>
+}
+@if (Model.Album.Images.Count > 1)
+{
+    <form asp-action="Reorder" asp-route-listingId="@Model.Album.ListingId" method="post">
+        <h2 class="h5">Image order</h2>
+        @for (var position = 0; position < Model.Album.Images.Count; position++)
+        {
+            <label>Position @(position + 1)<select name="ImageIds" class="form-select">
+                @foreach (var image in Model.Album.Images)
+                { <option value="@image.Id" selected="@(image.Id == Model.Album.Images[position].Id)">Current position @image.DisplayOrder · @(image.Caption ?? "Image")</option> }
+            </select></label>
+        }
+        <button class="btn btn-secondary mt-2" type="submit">Save image order</button>
+    </form>
+}

@@ -1,0 +1,24 @@
+@model BashaHishab.Web.ViewModels.PropertyUnits.OwnerUnitCreateViewModel
+@{ ViewData["Title"] = "Create unit"; }
+<h1>Create unit for @Model.Property.Name</h1>
+<a asp-controller="OwnerProperties" asp-action="Units" asp-route-propertyId="@Model.Property.Id">Back to units</a>
+<form asp-controller="OwnerProperties" asp-action="CreateUnit" asp-route-propertyId="@Model.Property.Id" method="post" class="col-md-7 mt-3">
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <fieldset class="form-section"><legend>Unit &amp; rent</legend>
+    <label asp-for="Form.UnitLabel" class="form-label">Unit label</label>
+    <input asp-for="Form.UnitLabel" class="form-control mb-3" required maxlength="30" />
+    <label asp-for="Form.DefaultRent" class="form-label">Default monthly rent (BDT)</label>
+    <input asp-for="Form.DefaultRent" class="form-control mb-3" type="number" step="0.01" min="0" required />
+    </fieldset>
+    <fieldset class="form-section"><legend>Space details</legend>
+    <label asp-for="Form.PropertyType" class="form-label">Property / unit type (optional)</label>
+    <input asp-for="Form.PropertyType" class="form-control mb-3" maxlength="100" />
+    <label asp-for="Form.Bedrooms" class="form-label">Bedrooms</label>
+    <input asp-for="Form.Bedrooms" class="form-control mb-3" type="number" step="1" min="1" required />
+    <label asp-for="Form.Bathrooms" class="form-label">Bathrooms</label>
+    <input asp-for="Form.Bathrooms" class="form-control mb-3" type="number" step="1" min="1" required />
+    <label asp-for="Form.Size" class="form-label">Size in square feet (optional)</label>
+    <input asp-for="Form.Size" class="form-control mb-3" type="number" step="1" min="1" />
+    </fieldset>
+    <button class="btn btn-primary" type="submit">Create unit</button>
+</form>

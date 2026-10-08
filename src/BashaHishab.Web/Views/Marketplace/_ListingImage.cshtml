@@ -1,0 +1,11 @@
+@model BashaHishab.Application.Marketplace.PublicListingImage
+<figure class="mb-3">
+    @if (Model is not null)
+    {
+        <img src="@Url.Action("Image", "ListingImageContent", new { imageId = Model.Id })" alt="@(Model.Caption ?? "Listing image")" class="img-fluid" loading="lazy" data-listing-image />
+        <div hidden data-image-fallback class="bg-light text-muted p-4 text-center">Listing image unavailable</div>
+        @if (Model.Caption is not null) { <figcaption>@Model.Caption</figcaption> }
+    }
+    else
+    { <div class="bg-light text-muted p-4 text-center">Listing image unavailable</div> }
+</figure>

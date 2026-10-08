@@ -1,0 +1,42 @@
+@model BashaHishab.Web.ViewModels.Administration.AccountAdministrationDetailViewModel
+@{ ViewData["Title"] = "Review account"; var account = Model.Detail.Account; }
+<h1>Review account</h1>
+<a asp-controller="AdminAccounts" asp-action="Index">Back to accounts</a>
+<div asp-validation-summary="All" class="text-danger mt-3" role="alert"></div>
+<dl class="row mt-3">
+    <dt class="col-sm-3">Name</dt><dd class="col-sm-9">@account.FullName</dd>
+    <dt class="col-sm-3">Role</dt><dd class="col-sm-9">@account.PrimaryRole</dd>
+    <dt class="col-sm-3">Approval</dt><dd class="col-sm-9">@(account.ApprovalStatus == "PendingApproval" ? "Pending Approval" : account.ApprovalStatus)</dd>
+    <dt class="col-sm-3">Access</dt><dd class="col-sm-9">@(account.IsEnabled ? "Enabled" : "Disabled")</dd>
+    <dt class="col-sm-3">Email</dt><dd class="col-sm-9">@account.Email</dd>
+    <dt class="col-sm-3">Phone</dt><dd class="col-sm-9">@account.PhoneNumber</dd>
+    <dt class="col-sm-3">Created (UTC)</dt><dd class="col-sm-9">@account.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")</dd>
+</dl>
+@if (account.ApprovalStatus == "PendingApproval")
+{
+    <section class="mb-4" aria-labelledby="approve-heading">
+        <h2 id="approve-heading">Approve account and assigned role</h2>
+        <p>Approval confirms the displayed @account.PrimaryRole role. The account's enabled/disabled state is preserved.</p>
+        <form asp-controller="AdminAccounts" asp-action="Approve" asp-route-id="@account.Id" method="post">
+            <input type="hidden" name="ExpectedConcurrencyStamp" value="@Model.Detail.ConcurrencyStamp" />
+            <button class="btn btn-primary" type="submit">Approve account and @account.PrimaryRole role</button>
+        </form>
+    </section>
+}
+<section class="mb-4" aria-labelledby="access-heading">
+    <h2 id="access-heading">@(account.IsEnabled ? "Disable account" : "Enable account")</h2>
+    <p>The approval state is preserved. A reason is required.</p>
+    <form asp-controller="AdminAccounts" asp-action="@(account.IsEnabled ? "Disable" : "Enable")" asp-route-id="@account.Id" method="post" class="col-md-7">
+        <input type="hidden" name="ExpectedConcurrencyStamp" value="@Model.Form.ExpectedConcurrencyStamp" />
+        <label for="reason" class="form-label">Reason</label>
+        <textarea id="reason" name="Reason" class="form-control mb-3" maxlength="500" required>@Model.Form.Reason</textarea>
+        <button class="btn btn-secondary" type="submit">@(account.IsEnabled ? "Disable account" : "Enable account")</button>
+    </form>
+</section>
+<a asp-action="Details" asp-route-id="@account.Id">Refresh account before acting again</a>
+<h2 class="mt-4">Account lifecycle history</h2>
+@if (account.PrimaryRole is "tenant" or "landlord") {
+<section class="dashboard-panel"><h2>Change primary role</h2><p>All approved dependency blockers must be resolved. This workflow approves the new role and invalidates existing sessions.</p>
+<form method="post" action="/admin/accounts/@account.Id/role-change">@Html.AntiForgeryToken()<input type="hidden" name="AccountId" value="@account.Id" /><input type="hidden" name="ExpectedConcurrencyStamp" value="@Model.Detail.ConcurrencyStamp" /><input type="hidden" name="NewRole" value='@(account.PrimaryRole == "tenant" ? "Landlord" : "Tenant")' />
+<label for="roleReason">Reason (required)</label><textarea id="roleReason" name="Reason" required maxlength="500" class="form-control"></textarea><button class="btn btn-outline-primary mt-3">Approve change to @(account.PrimaryRole == "tenant" ? "Landlord" : "Tenant")</button></form></section> }
+<partial name="~/Views/Administration/_AccountHistory.cshtml" model="Model.History" />

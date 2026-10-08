@@ -1,0 +1,9 @@
+@model BashaHishab.Application.Maintenance.MaintenanceDetails
+@{ ViewData["Title"] = "Repair details"; var r = Model.Request; }
+<div class="dashboard-heading"><div><span class="eyebrow">REPAIR @r.Id / TENANCY @r.TenancyId</span><h1>@r.Category</h1><p>@r.Status · Opened @r.CreatedAt.ToString("yyyy-MM-dd")</p></div></div>
+<section class="dashboard-panel"><p class="text-break">@r.Description</p>
+@if (Model.TenancyStatus == "Active" && User.IsInRole("landlord") && r.Status != "resolved") { <form method="post" action="/maintenance/@r.Id/transition">@Html.AntiForgeryToken()<input type="hidden" name="ExpectedVersion" value="@r.Version" /><input type="hidden" name="NewStatus" value='@(r.Status == "open" ? "InProgress" : "Resolved")' />
+<label for="note">Update note (optional)</label><textarea id="note" name="Note" class="form-control" maxlength="255"></textarea><button class="btn btn-primary mt-3">@(r.Status == "open" ? "Move to In Progress" : "Mark Resolved")</button></form> }
+</section><partial name="~/Views/Shared/ModuleHistory.cshtml" model="Model.History" />
+
+

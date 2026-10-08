@@ -1,0 +1,12 @@
+@model BashaHishab.Application.Common.ModulePage<BashaHishab.Application.Payments.PaymentView>
+@{ ViewData["Title"] = "Payments & receipts"; }
+<div class="dashboard-heading"><div><span class="eyebrow">RECORDED PAYMENT CLAIMS</span><h1>Payments &amp; receipts</h1><p>Submissions affect balances only after an authorized confirmation.</p></div></div>
+@if (Model.Items.Count == 0) { <p>No payment submissions. Open a bill to record a payment.</p> }
+@foreach (var p in Model.Items) { <section class="dashboard-panel mb-3"><div class="dashboard-section-heading"><h2>Payment @p.Id · BDT @p.Amount.ToString("N2")</h2><span class="status-pill">@p.Status</span></div><p>@p.Method · Payment date @p.PaymentDate · Bill @p.BillId · Tenancy @p.TenancyId</p>
+@if (p.ConfirmationNote is not null) { <p>Confirmation note: @p.ConfirmationNote</p> }@if (p.RejectionReason is not null) { <p>Rejection reason: @p.RejectionReason</p> }
+@if (p.Status == "confirmed") { <a href="/payments/@p.Id/receipt">View immutable receipt</a> }
+@if (p.CanReview) { <form method="post" action="/payments/@p.Id/review">@Html.AntiForgeryToken()<input name="IdempotencyKey" type="hidden" value="@Guid.NewGuid()" /><input name="ExpectedVersion" type="hidden" value="@p.Version" />
+<label for="note-@p.Id">Confirmation note / rejection reason</label><textarea id="note-@p.Id" name="Note" maxlength="500" required class="form-control"></textarea><button name="Confirm" value="true" class="btn btn-primary mt-3">Confirm</button><button name="Confirm" value="false" class="btn btn-outline-primary mt-3">Reject</button><p>Rejection reasons have a 255-character limit. Confirmation uses the stored target bill and amount.</p></form> }
+</section> }
+<partial name="~/Views/Shared/ModulePagination.cshtml" model='@((Model.Page, Model.Total))' />
+

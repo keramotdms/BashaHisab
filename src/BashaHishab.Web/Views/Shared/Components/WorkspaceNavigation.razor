@@ -1,0 +1,24 @@
+@using BashaHishab.Web.ViewModels.Accounts
+<aside class="workspace-sidebar" aria-label="Workspace navigation">
+    <div class="workspace-label">YOUR WORKSPACE</div>
+    <div class="workspace-role">@WorkspacePresentation.Name(Actor) <span class="workspace-role-dot" aria-hidden="true"></span></div>
+    <button class="workspace-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#workspace-links" aria-controls="workspace-links" aria-expanded="false">@WorkspacePresentation.Name(Actor) menu <span aria-hidden="true">⌄</span></button>
+    <nav class="sidebar-links collapse" id="workspace-links" aria-label="Your workspace">
+        @foreach (var group in WorkspacePresentation.Groups(Actor))
+        {
+            <div class="sidebar-group">
+                <h2>@group.Label</h2>
+                @foreach (var link in group.Links)
+                {
+                    var active = WorkspacePresentation.ActiveHref(Actor, Path) == link.Href;
+                    <a href="@link.Href" class="@(active ? "active" : null)" aria-current="@(active ? "page" : null)"><UiIcon Name="@link.Icon" />@link.Label</a>
+                }
+            </div>
+        }
+    </nav>
+    <div class="sidebar-note"><span class="brand-rule"></span><p>One place for your rental life.<br /><strong>Room for clarity.</strong></p></div>
+</aside>
+@code {
+    [Parameter] public BusinessActor? Actor { get; set; }
+    [Parameter] public string Path { get; set; } = "";
+}

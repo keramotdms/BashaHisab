@@ -1,0 +1,40 @@
+@using BashaHishab.Web.ViewModels.Accounts
+<div class="dashboard-heading">
+    <div><span class="eyebrow">OWNER / DAILY OVERVIEW</span><h1>Your portfolio, at a glance.</h1><p>The places you own. The listings you’re preparing. Your next step.</p></div>
+    <a href="/account/status" class="status-pill">Owner account</a>
+</div>
+    <div class="metric-grid owner-metrics">
+        <OverviewMetric Label="My properties" Value="@(Model.Properties?.Total ?? 0)" Icon="building" Description="Properties you own" />
+        <OverviewMetric Label="Draft listings" Value="@(Model.Drafts?.Total ?? 0)" Icon="file" Description="Saved drafts to review" />
+        <OverviewMetric Label="My listings" Value="@(Model.Listings?.Total ?? 0)" Icon="home" Description="All existing lifecycle states" />
+    </div>
+    <div class="dashboard-section-heading"><div><h2>Your next move</h2><p>Go straight to the work that matters.</p></div><a href="/owner/properties/create" class="btn btn-primary">Add property</a></div>
+    <section class="dashboard-panel"><h2>Your rental operations</h2><p>@(Model.Rental?.ActiveTenancies ?? 0) Active tenancies · @(Model.Rental?.OpenMaintenance ?? 0) open repairs</p><p>Outstanding BDT @(Model.Rental?.OutstandingBills.ToString("N2") ?? "0.00") · Prepaid BDT @(Model.Rental?.PrepaidBalance.ToString("N2") ?? "0.00") · Deposit BDT @(Model.Rental?.DepositBalance.ToString("N2") ?? "0.00")</p><div class="d-flex flex-wrap gap-3"><a href="/tenancies">Tenancies</a><a href="/bills">Monthly bills</a><a href="/payments">Payment review</a><a href="/maintenance">Maintenance</a><a href="/inquiries">Listing inquiries</a><a href="/owner/collections">Collections report</a><a href="/payout-warnings">Payout attention</a></div></section>
+    <div class="task-grid">
+        <a class="task-card" href="/owner/properties"><span class="task-icon"><UiIcon Name="building" /></span><h3>Properties &amp; units</h3><p>Open a property, manage its units and start a listing.</p><span class="task-link">Manage properties <UiIcon Name="arrow" /></span></a>
+        <a class="task-card" href="/owner/listings/drafts"><span class="task-icon"><UiIcon Name="file" /></span><h3>Prepare your listings</h3><p>Review saved drafts and publish eligible vacant units.</p><span class="task-link">Open drafts <UiIcon Name="arrow" /></span></a>
+        <a class="task-card" href="/owner/listings"><span class="task-icon"><UiIcon Name="home" /></span><h3>Manage listing status</h3><p>Review listings and use the available pause or close actions.</p><span class="task-link">View listings <UiIcon Name="arrow" /></span></a>
+    </div>
+    <div class="dashboard-columns">
+        <section class="dashboard-panel"><div class="dashboard-section-heading"><h2>Property shortcuts</h2><a href="/owner/properties/create">Add property</a></div>
+            @if (Model.Properties is { Items.Count: > 0 } propertyPage)
+            {
+                @foreach (var property in propertyPage.Items)
+                { <a class="dashboard-row" href="/owner/properties/@property.Id/units"><span class="task-icon"><UiIcon Name="building" /></span><span><strong>@property.Name</strong><small>@property.Area · @property.CityTown</small></span><span class="row-action">Open units <UiIcon Name="arrow" /></span></a> }
+            }
+            else { <EmptyState Title="Start with your first property" Description="Add a property, then create its units before preparing a rental listing." Icon="building" /> }
+        </section>
+        <section class="dashboard-panel"><div class="dashboard-section-heading"><h2>Drafts to continue</h2><a href="/owner/listings/drafts">View all</a></div>
+            @if (Model.Drafts is { Items.Count: > 0 } draftPage)
+            {
+                @foreach (var draft in draftPage.Items)
+                { <a class="dashboard-row" href="/owner/listings/drafts/@draft.Id"><span><strong>@draft.Title</strong><small>@draft.PropertyName · @draft.UnitLabel</small></span><span class="status-pill">Draft</span></a> }
+            }
+            else { <EmptyState Title="No saved drafts" Description="Open a vacant unit from your properties to create a Draft listing." Icon="file" /> }
+        </section>
+    </div>
+    <section class="dashboard-strip"><UiIcon Name="image" /><div><h2>Make your rental easier to explore</h2><p>Manage listing photos and review the public rental experience.</p></div><a href="/owner/listing-images" class="btn btn-outline-primary">Manage photos</a></section>
+@code {
+    [Parameter, EditorRequired] public DashboardPage Model { get; set; } = null!;
+}
+

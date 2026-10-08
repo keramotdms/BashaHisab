@@ -1,0 +1,4 @@
+@{ ViewData["Title"] = "Create tenant account"; }
+<div class="dashboard-heading"><div><span class="eyebrow">OWNER / ONBOARDING</span><h1>Invite a tenant.</h1><p>The tenant creates their own password. Admin approval is still required.</p></div></div>
+<form method="post" class="dashboard-panel">@Html.AntiForgeryToken()<label for="name">Full name</label><input id="name" name="FullName" class="form-control" maxlength="120" required /><label for="phone">International phone number</label><input id="phone" name="PhoneNumber" class="form-control" type="tel" required placeholder="+880…" maxlength="32" /><label for="email">Setup invitation email (optional)</label><input id="email" name="Email" type="email" class="form-control" maxlength="256" /><button class="btn btn-primary mt-3">Create pending tenant</button><p>Without an email address or configured email delivery, the invitation remains pending. No password or setup token is shown to the landlord.</p></form>
+

@@ -1,0 +1,21 @@
+<article class="rental-card">
+    <div class="rental-photo">
+        @if (Listing.CoverImage is { } cover)
+        {
+            <img src="/listing-images/@cover.Id" alt="@(cover.Caption ?? Listing.Title)" loading="lazy" data-listing-image />
+            <div hidden data-image-fallback class="photo-placeholder"><UiIcon Name="image" /><span>Image unavailable</span></div>
+        }
+        else
+        { <div class="photo-placeholder"><UiIcon Name="building" /><span>Listing image unavailable</span></div> }
+        <span class="photo-status">Available</span>
+    </div>
+    <div class="rental-info">
+        <p class="rental-location"><UiIcon Name="location" /> @Listing.Area · @Listing.CityTown</p>
+        <h2><a href="/listings/@Listing.Id">@Listing.Title</a></h2>
+        <div class="rental-facts"><span>@Listing.Bedrooms bedrooms</span><span>@Listing.Bathrooms bathrooms</span>@if (Listing.Size.HasValue) { <span>@Listing.Size sq ft</span> }</div>
+        <div class="rental-bottom"><p><strong>৳@Listing.AdvertisedRent.ToString("N2")</strong><span> / month</span></p><a href="/listings/@Listing.Id" aria-label="View @Listing.Title" class="card-arrow">View rental <UiIcon Name="arrow" /></a></div>
+    </div>
+</article>
+@code {
+    [Parameter, EditorRequired] public PublicListingCard Listing { get; set; } = new();
+}

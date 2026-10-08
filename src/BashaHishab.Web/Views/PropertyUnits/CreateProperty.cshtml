@@ -1,0 +1,21 @@
+@model BashaHishab.Web.ViewModels.PropertyUnits.OwnerPropertyForm
+@{ ViewData["Title"] = "Create property"; }
+<h1>Create property</h1>
+<p class="page-description">Start with the place. Add its units next.</p>
+<a asp-controller="OwnerProperties" asp-action="Index">Back to my properties</a>
+<form asp-controller="OwnerProperties" asp-action="Create" method="post" class="col-md-7 mt-3">
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <fieldset class="form-section"><legend>Property identity</legend>
+    <label asp-for="Name" class="form-label">Property name</label>
+    <input asp-for="Name" class="form-control mb-3" required maxlength="120" />
+    </fieldset>
+    <fieldset class="form-section"><legend>Location</legend><p class="field-help">Area and city/town help renters find this property. The address is shown on its public listings.</p>
+    <label asp-for="Address" class="form-label">Address</label>
+    <input asp-for="Address" class="form-control mb-3" required maxlength="255" />
+    <label asp-for="Area" class="form-label">Area</label>
+    <input asp-for="Area" class="form-control mb-3" required maxlength="100" />
+    <label asp-for="CityTown" class="form-label">City / Town</label>
+    <input asp-for="CityTown" class="form-control mb-3" required maxlength="100" />
+    </fieldset>
+    <button class="btn btn-primary" type="submit">Create property</button>
+</form>

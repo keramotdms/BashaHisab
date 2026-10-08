@@ -1,0 +1,13 @@
+@model BashaHishab.Application.Billing.BillDetails
+@{ ViewData["Title"] = "Bill details"; var b = Model.Bill; }
+<div class="dashboard-heading"><div><span class="eyebrow">BILL @b.Id / TENANCY @b.TenancyId</span><h1>@b.Month.ToString("MMMM yyyy")</h1><p>Due @b.DueDate · @b.PaymentState · @b.DueState</p></div></div>
+<section class="dashboard-panel"><h2>Outstanding: BDT @b.Outstanding.ToString("N2")</h2><p>Total @b.Total.ToString("N2") · Applied @b.Applied.ToString("N2")</p>
+<table class="table"><thead><tr><th>Charge</th><th>Description</th><th>BDT</th></tr></thead><tbody>@foreach (var line in Model.Lines) { <tr><td>@line.Type</td><td>@line.Description</td><td>@line.Amount?.ToString("N2")</td></tr> }</tbody></table>
+@if (b.TenancyStatus == "Active" && !User.IsInRole("admin")) { <a class="btn btn-primary" href="/payments/submit/@b.Id">Record payment submission</a> }
+<a href="/tenancies/@b.TenancyId">Open tenancy</a></section>
+<partial name="~/Views/Shared/ModuleHistory.cshtml" model="Model.History" />
+@if (b.TenancyStatus == "Active") { <section class="dashboard-panel mt-4"><h2>Written due-date agreement</h2><a href="/agreements/tenancy/@b.TenancyId">View both-party acceptances</a><form method="post" action="/agreements/create">@Html.AntiForgeryToken()<input type="hidden" name="BillId" value="@b.Id" /><label for="newDue">Proposed due date</label><input id="newDue" type="date" name="ProposedDueDate" required class="form-control" /><label for="agreement">Exact agreement text</label><textarea id="agreement" name="Text" maxlength="2000" required class="form-control"></textarea><button class="btn btn-outline-primary mt-3">Propose agreement</button></form><p>Only Active tenancies accept proposals. A proposal alone does not change the bill.</p></section>
+
+
+}
+

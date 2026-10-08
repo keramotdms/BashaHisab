@@ -1,0 +1,8 @@
+@model BashaHishab.Application.Common.ModulePage<BashaHishab.Application.Accounts.TenantSearchItem>
+@{ ViewData["Title"] = "Find tenant"; var unitId = Context.Request.Query["unitId"].ToString(); var query = Context.Request.Query["query"].ToString(); }
+<div class="dashboard-heading"><div><span class="eyebrow">OWNER / TENANT ASSOCIATION</span><h1>Find the right account.</h1><p>Search by name, international phone or email. Contact identifiers are masked in results.</p></div><a class="btn btn-primary" href="/owner/tenants/create">Create tenant account</a></div>
+<form method="get" class="dashboard-panel"><label for="query">Tenant name / phone / email</label><input id="query" name="Query" maxlength="256" class="form-control" value="@query" required /><input type="hidden" name="UnitId" value="@unitId" /><button class="btn btn-primary mt-3">Search tenants</button></form>
+@foreach (var t in Model.Items) { <div class="dashboard-row"><span><strong>@t.FullName</strong><small>@t.MaskedPhone · @t.MaskedEmail</small></span>@if (long.TryParse(unitId, out var unit) && unit > 0) { <a href="/tenancies/create/@unit?tenantId=@Uri.EscapeDataString(t.Id)">Select tenant</a> }</div> }
+@if (Model.Items.Count == 0) { <p>No tenant results. Enter a search or create a new account.</p> }
+<nav aria-label="Search pages"><span>@Model.Total results</span>@if (Model.Page > 1) { <a href="?query=@Uri.EscapeDataString(query)&amp;unitId=@unitId&amp;page=@(Model.Page - 1)">Previous</a> }@if ((long)Model.Page * 25 < Model.Total) { <a href="?query=@Uri.EscapeDataString(query)&amp;unitId=@unitId&amp;page=@(Model.Page + 1)">Next</a> }</nav>
+

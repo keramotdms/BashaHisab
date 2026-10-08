@@ -1,0 +1,18 @@
+@model BashaHishab.Application.Administration.ListingModerationHistoryPage
+@{ ViewData["Title"] = "Listing moderation history"; }
+<h1>Listing moderation history</h1>
+<p><a asp-action="Details" asp-route-listingId="@Model.ListingId">Return to listing review</a></p>
+<p>@Model.Total events · Page @Model.Query.Page</p>
+@foreach (var item in Model.Items)
+{
+    <section class="border p-3 mb-3">
+        <h2 class="h5">@item.Action · @item.OccurredAt.ToString("yyyy-MM-dd HH:mm:ss") UTC</h2>
+        <p>@item.PreviousStatus → @item.NewStatus · Moderator @item.ModeratorUserId</p>
+        <p style="white-space: pre-wrap">@item.Reason</p>
+    </section>
+}
+@if (Model.Items.Count == 0) { <p>No moderation events on this page.</p> }
+<nav aria-label="Moderation history pages">
+@if (Model.Query.Page > 1) { <a asp-route-listingId="@Model.ListingId" asp-route-page="@(Model.Query.Page - 1)" asp-route-pageSize="@Model.Query.PageSize">Previous</a> }
+@if ((long)Model.Query.Page * Model.Query.PageSize < Model.Total) { <a asp-route-listingId="@Model.ListingId" asp-route-page="@(Model.Query.Page + 1)" asp-route-pageSize="@Model.Query.PageSize">Next</a> }
+</nav>

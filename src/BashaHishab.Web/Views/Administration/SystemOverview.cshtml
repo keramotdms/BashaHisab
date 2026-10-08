@@ -1,0 +1,44 @@
+@model BashaHishab.Application.Administration.AdminSystemOverview
+@{ ViewData["Title"] = "System overview"; }
+<div class="dashboard-heading"><div><span class="eyebrow">ADMIN / OPERATIONS</span><h1>System overview</h1><p>Review the work. Keep the platform running.</p></div><a href="/account/status" class="btn btn-outline-primary">Account settings</a></div>
+<div class="operations-grid" aria-label="Admin daily tasks">
+    <a class="task-card" href="/admin/accounts"><span class="eyebrow">ACCOUNTS</span><h2>Review &amp; manage accounts</h2><p>Review approval status and use the existing enable or disable controls.</p><span class="task-link">Open accounts →</span></a>
+    <a class="task-card" href="/admin/listings"><span class="eyebrow">MARKETPLACE</span><h2>Review listings</h2><p>Inspect listing metadata, moderation reasons and Hide/Restore history.</p><span class="task-link">Open moderation →</span></a>
+    <a class="task-card" href="/payments"><span class="eyebrow">PAYMENT REVIEW</span><h2>Owner-submitted payments</h2><p>Review only the payment submissions within your existing permissions.</p><span class="task-link">Open payment review →</span></a>
+    <a class="task-card" href="/payout-warnings"><span class="eyebrow">PAYOUT ATTENTION</span><h2>Unresolved refunds</h2><p>View the approved warnings for remaining refundable balances.</p><span class="task-link">View warnings →</span></a>
+</div>
+<h2>Platform records</h2>
+<p class="page-description">Read-only account and record counts. These totals are not pending-review queue sizes.</p>
+<div class="metric-grid">
+    <component type="typeof(OverviewMetric)" render-mode="Static" param-Label='@("Accounts")' param-Value="@Model.Accounts.Total" param-Icon='@("users")' />
+    <component type="typeof(OverviewMetric)" render-mode="Static" param-Label='@("Properties")' param-Value="@Model.Properties" param-Icon='@("building")' />
+    <component type="typeof(OverviewMetric)" render-mode="Static" param-Label='@("Units")' param-Value="@Model.Units" param-Icon='@("home")' />
+    <component type="typeof(OverviewMetric)" render-mode="Static" param-Label='@("Listings")' param-Value="@Model.Listings.Total" param-Icon='@("file")' />
+</div>
+<p>Listing images: @Model.ListingImages</p>
+<h2 class="h4">Accounts</h2>
+<p>Role, approval and enabled status are separate breakdowns of the same accounts.</p>
+<div class="row g-3 mb-4">
+    <section class="col-md-4"><table class="table"><caption>By primary role</caption><thead><tr><th scope="col">Role</th><th scope="col">Count</th></tr></thead><tbody>
+        <tr><th scope="row">Admin</th><td>@Model.Accounts.Admin</td></tr>
+        <tr><th scope="row">Landlord</th><td>@Model.Accounts.Landlord</td></tr>
+        <tr><th scope="row">Tenant</th><td>@Model.Accounts.Tenant</td></tr>
+    </tbody></table></section>
+    <section class="col-md-4"><table class="table"><caption>By approval</caption><thead><tr><th scope="col">Approval</th><th scope="col">Count</th></tr></thead><tbody>
+        <tr><th scope="row">Pending Approval</th><td>@Model.Accounts.PendingApproval</td></tr>
+        <tr><th scope="row">Approved</th><td>@Model.Accounts.Approved</td></tr>
+    </tbody></table></section>
+    <section class="col-md-4"><table class="table"><caption>By enabled status</caption><thead><tr><th scope="col">Status</th><th scope="col">Count</th></tr></thead><tbody>
+        <tr><th scope="row">Enabled</th><td>@Model.Accounts.Enabled</td></tr>
+        <tr><th scope="row">Disabled</th><td>@Model.Accounts.Disabled</td></tr>
+    </tbody></table></section>
+</div>
+<h2 class="h4">Listings by lifecycle state</h2>
+<p>Published status does not necessarily mean a listing is currently visible in public search.</p>
+<table class="table"><caption>Saved listing states</caption><thead><tr><th scope="col">State</th><th scope="col">Count</th></tr></thead><tbody>
+    <tr><th scope="row">Draft</th><td>@Model.Listings.Draft</td></tr>
+    <tr><th scope="row">Published</th><td>@Model.Listings.Published</td></tr>
+    <tr><th scope="row">Paused</th><td>@Model.Listings.Paused</td></tr>
+    <tr><th scope="row">Closed</th><td>@Model.Listings.Closed</td></tr>
+    <tr><th scope="row">Hidden</th><td>@Model.Listings.Hidden</td></tr>
+</tbody></table>

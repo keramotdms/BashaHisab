@@ -1,0 +1,33 @@
+@model BashaHishab.Application.Administration.AdminListingDetails
+@using BashaHishab.Application.Administration
+@{ ViewData["Title"] = "Review listing"; }
+<h1>@Model.Listing.Title</h1>
+@if (TempData["ModerationMessage"] is string message) { <p role="status">@message</p> }
+<p><a asp-action="Index">Listing review</a> · <a asp-action="History" asp-route-listingId="@Model.Listing.Id">Moderation history</a></p>
+<p>@Model.Listing.PropertyName · @Model.Listing.UnitLabel · @Model.Listing.OwnerDisplayName</p>
+<p>State: @Model.Listing.Status</p>
+<p>@Model.Address · @Model.Area · @Model.CityTown</p>
+<p>BDT @Model.Listing.AdvertisedRent.ToString("0.00") / month</p>
+<p>@Model.Listing.Availability · from @Model.Listing.AvailableFrom?.ToString("yyyy-MM-dd")</p>
+<dl class="row">
+    <dt class="col-sm-3">Property type</dt><dd class="col-sm-9">@Model.PropertyType</dd>
+    <dt class="col-sm-3">Bedrooms</dt><dd class="col-sm-9">@Model.Bedrooms</dd>
+    <dt class="col-sm-3">Bathrooms</dt><dd class="col-sm-9">@Model.Bathrooms</dd>
+    <dt class="col-sm-3">Size (sq ft)</dt><dd class="col-sm-9">@(Model.Size?.ToString() ?? "Not specified")</dd>
+    <dt class="col-sm-3">For whom</dt><dd class="col-sm-9">@string.Join(", ", Model.Audiences)</dd>
+</dl>
+<p style="white-space: pre-wrap">@Model.Description</p>
+@if (Model.Images.Count == 0) { <p>Listing image unavailable</p> }
+@foreach (var image in Model.Images) { <partial name="~/Views/Marketplace/_ListingImage.cshtml" model="image" /> }
+@foreach (var command in Enum.GetValues<ListingModerationCommand>())
+{
+    @if (ListingModerationRules.Allows(Model.Listing.Status, command))
+    {
+        <form asp-action="@command.ToString()" asp-route-listingId="@Model.Listing.Id" method="post" class="border p-3 mt-3">
+            <input type="hidden" name="ExpectedVersion" value="@Model.ExpectedVersion" />
+            <label class="form-label">@command reason (required)<textarea name="Reason" class="form-control" maxlength="500" required></textarea></label>
+            <button class="btn btn-secondary" type="submit">@command listing</button>
+            @if (command == ListingModerationCommand.Restore) { <p>Restore returns the listing to Paused for owner review.</p> }
+        </form>
+    }
+}

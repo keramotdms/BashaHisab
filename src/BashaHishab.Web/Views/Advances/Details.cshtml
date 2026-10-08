@@ -1,0 +1,15 @@
+@model BashaHishab.Application.Advances.LedgerView
+@{ ViewData["Title"] = "Prepaid & deposit"; }
+<div class="dashboard-heading"><div><span class="eyebrow">TENANCY @Model.TenancyId</span><h1>Two balances. Clear boundaries.</h1><p>Prepaid rent and refundable deposits remain separate.</p></div></div>
+<div class="task-grid"><section class="dashboard-panel"><h2>Prepaid BDT @Model.PrepaidBalance.ToString("N2")</h2><p>Received − applied − refunded</p></section><section class="dashboard-panel"><h2>Deposit BDT @Model.DepositBalance.ToString("N2")</h2><p>Received − refunded. Deposits never pay monthly bills.</p></section></div>
+@if (User.IsInRole("landlord") && Model.TenancyStatus is "Active" or "Closed") {
+@foreach (var ledger in new[] { "prepaid", "deposit" }) { <form method="post" action="/ledgers/@Model.TenancyId/@ledger" class="dashboard-panel mt-3">@Html.AntiForgeryToken()<h2>Record @ledger entry</h2>
+<input name="TenancyId" type="hidden" value="@Model.TenancyId" /><input name="IdempotencyKey" type="hidden" value="@Guid.NewGuid()" />
+<label for="type-@ledger">Entry type</label><select id="type-@ledger" name="Type" class="form-select">@if (Model.TenancyStatus == "Active") { <option value="Received">Received</option>@if (ledger == "prepaid") { <option value="Applied">Applied</option> } }<option value="Refunded">Refunded</option></select>
+<label for="amount-@ledger">Amount (BDT)</label><input id="amount-@ledger" name="Amount" class="form-control" type="number" min="0.01" step="0.01" required />
+@if (ledger == "prepaid") { <label for="bill">Target bill reference (required for Applied)</label><input id="bill" name="BillId" class="form-control" type="number" min="1" /> }
+<label for="note-@ledger">Note (optional)</label><input id="note-@ledger" name="Note" maxlength="255" class="form-control" /><button class="btn btn-primary mt-3">Record entry</button><p>Closed tenancies permit refunds only. Pending tenancies permit no ledger writes.</p></form> }
+}
+<div class="table-responsive mt-4"><table class="table"><thead><tr><th>Ledger</th><th>Type</th><th>BDT</th><th>Recorded UTC</th><th>Bill</th><th>Note</th></tr></thead><tbody>@foreach (var e in Model.Entries) { <tr><td>@e.Ledger</td><td>@e.Type</td><td>@e.Amount.ToString("N2")</td><td>@e.RecordedAt</td><td>@e.BillId</td><td>@e.Note</td></tr> }</tbody></table></div><p>Entries are immutable. Each page displays up to 25 entries.</p>
+
+<partial name="~/Views/Shared/ModulePagination.cshtml" model="@((Model.Page, Model.Total))" />

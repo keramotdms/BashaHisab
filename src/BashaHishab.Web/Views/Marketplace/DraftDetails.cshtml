@@ -1,0 +1,27 @@
+@model BashaHishab.Application.Marketplace.DraftDetails
+<p><a asp-controller="OwnerListingLifecycle" asp-action="Index">My listings</a></p>
+@using BashaHishab.Application.Marketplace
+@{ ViewData["Title"] = "Draft listing"; }
+<h1>@Model.Title</h1>
+<p>Status: Draft · <a asp-action="Index">My Draft listings</a></p>
+<p><a asp-action="Edit" asp-route-listingId="@Model.Id">Edit Draft</a></p>
+<p><a asp-controller="OwnerListingImages" asp-action="Manage" asp-route-listingId="@Model.Id">Manage listing images</a></p>
+<p>@Model.Unit.PropertyName · @Model.Unit.UnitLabel</p>
+<p>@Model.Unit.Address · @Model.Unit.Area · @Model.Unit.CityTown</p>
+<p>Type: @Model.Unit.PropertyType · Bedrooms: @Model.Unit.Bedrooms · Bathrooms: @Model.Unit.Bathrooms · Size (sq ft): @Model.Unit.Size</p>
+<p>Current occupancy: @(Model.Unit.IsOccupied ? "Occupied" : "Vacant")</p>
+<p>Advertised monthly rent: BDT @Model.AdvertisedRent.ToString("0.00")</p>
+<p>Availability: @DraftRules.AvailabilityValue(Model.Availability) · Available from: @Model.AvailableFrom?.ToString("yyyy-MM-dd")</p>
+<p>For whom: @string.Join(", ", Model.Audiences.Select(DraftRules.AudienceValue))</p>
+<p style="white-space: pre-wrap">@Model.Description</p>
+<p>Created: @Model.CreatedAt.ToString("u")</p>
+<p>This Draft is private and has not been published.</p>
+@if (!Model.Unit.IsOccupied)
+{
+    <form asp-controller="OwnerListingPublication" asp-action="Publish" asp-route-listingId="@Model.Id" method="post">
+        <input type="hidden" name="ExpectedVersion" value="@Model.ExpectedVersion" />
+        <button class="btn btn-primary" type="submit">Publish this Draft</button>
+    </form>
+}
+else
+{ <p>This unit is currently occupied and cannot be published.</p> }

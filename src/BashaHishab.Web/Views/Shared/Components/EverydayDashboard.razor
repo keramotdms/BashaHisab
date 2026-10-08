@@ -1,0 +1,25 @@
+@using BashaHishab.Web.ViewModels.Accounts
+@if (!AccountPermissions.Allows(Model.Actor, AccountPermissions.SignedIn))
+{
+    <EmptyState Title="Dashboard access is unavailable" Description="Sign in with an enabled account to access your workspace." Icon="shield" />
+}
+else if (!AccountPermissions.Allows(Model.Actor, AccountPermissions.Business))
+{
+    <div class="dashboard-heading"><div><span class="eyebrow">ACCOUNT / APPROVAL</span><h1>Your account, ready for review.</h1><p>Your assigned role is @Model.Actor.Role. Protected modules become available after approval.</p></div></div>
+    <section class="dashboard-notice"><UiIcon Name="shield" /><div><h2>Your account is waiting for approval</h2><p>You can browse rentals now. An Admin must approve your account and role before protected business actions become available.</p><a href="/listings">Explore available rentals →</a></div></section>
+}
+else if (AccountPermissions.Allows(Model.Actor, AccountPermissions.Landlord))
+{
+    <LandlordDashboard Model="Model" />
+}
+else if (AccountPermissions.Allows(Model.Actor, AccountPermissions.Tenant))
+{
+    <TenantDashboard Model="Model" />
+}
+else if (AccountPermissions.Allows(Model.Actor, AccountPermissions.SystemCounts))
+{
+    <a href="/admin/overview" class="btn btn-primary">Open Admin system overview</a>
+}
+@code {
+    [Parameter, EditorRequired] public DashboardPage Model { get; set; } = null!;
+}

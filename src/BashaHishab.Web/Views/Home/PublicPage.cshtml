@@ -1,0 +1,10 @@
+@model BashaHishab.Web.ViewModels.PublicWebsite.PublicPage
+@inject IConfiguration Configuration
+@using BashaHishab.Web.ViewModels.PublicWebsite
+@{
+    ViewData["Title"] = Model.Category;
+    ViewData["Description"] = Model.Introduction;
+    ViewData["Marketing"] = true;
+    ViewData["PublicDocument"] = true;
+}
+<component type="typeof(PublicInformation)" render-mode="Static" param-Page="@Model" param-Settings="@(PublicWebsiteSettings.From(Configuration))" />

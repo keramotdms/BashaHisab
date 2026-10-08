@@ -1,0 +1,8 @@
+@model BashaHishab.Application.Common.ValidationResult
+@{ ViewData["Title"] = "Listing was not published"; }
+<h1>Listing was not published</h1>
+<ul role="alert">
+@foreach (var issue in Model.Issues)
+{ <li>@issue.Message</li> }
+</ul>
+<p><a asp-controller="OwnerDraftListings" asp-action="Index">Return to my Draft listings to review the current content</a></p>

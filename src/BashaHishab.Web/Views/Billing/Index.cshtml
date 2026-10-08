@@ -1,0 +1,8 @@
+@model BashaHishab.Application.Common.ModulePage<BashaHishab.Application.Billing.BillSummary>
+@{ ViewData["Title"] = "Bills"; }
+<div class="dashboard-heading"><div><span class="eyebrow">CHARGES &amp; BALANCES</span><h1>Monthly bills</h1><p>Payment state and overdue state are shown separately.</p></div></div>
+@if (Model.Items.Count == 0) { <p>No bills yet. Open an Active tenancy to create a monthly bill.</p> }
+<div class="table-responsive"><table class="table"><thead><tr><th>Month</th><th>Tenancy</th><th>Due</th><th>Total (BDT)</th><th>Outstanding</th><th>State</th><th></th></tr></thead><tbody>
+@foreach (var b in Model.Items) { <tr><td>@b.Month.ToString("yyyy-MM")</td><td>@b.TenancyId</td><td>@b.DueDate</td><td>@b.Total.ToString("N2")</td><td>@b.Outstanding.ToString("N2")</td><td>@b.PaymentState · @b.DueState</td><td><a href="/bills/@b.Id">Details</a></td></tr> }
+</tbody></table></div><partial name="~/Views/Shared/ModulePagination.cshtml" model='@((Model.Page, Model.Total))' />
+

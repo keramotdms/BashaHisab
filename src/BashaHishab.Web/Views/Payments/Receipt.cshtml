@@ -1,0 +1,6 @@
+@model BashaHishab.Application.Payments.ReceiptView
+@{ ViewData["Title"] = Model.Number; }
+<div class="dashboard-heading"><div><span class="eyebrow">CONFIRMED RECEIPT</span><h1>@Model.Number</h1><p>Issued @Model.IssuedAt.ToString("yyyy-MM-dd HH:mm") UTC</p></div></div>
+<section class="dashboard-panel"><h2>@Model.Currency @Model.Amount.ToString("N2")</h2><dl><dt>Tenancy / bill reference</dt><dd>@Model.TenancyId / @Model.BillId</dd><dt>Tenant</dt><dd>@Model.Tenant</dd><dt>Landlord</dt><dd>@Model.Landlord</dd><dt>Property / unit</dt><dd>@Model.Property · @Model.Unit</dd><dt>Bill</dt><dd>@Model.Description · @Model.Month.ToString("yyyy-MM")</dd><dt>Payment method</dt><dd>@Model.Method</dd></dl><p>These identifying values were preserved when the payment was confirmed.</p></section>
+
+

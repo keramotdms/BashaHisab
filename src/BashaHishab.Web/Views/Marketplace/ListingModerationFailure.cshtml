@@ -1,0 +1,7 @@
+@model BashaHishab.Application.Common.ValidationResult
+@{ ViewData["Title"] = "Moderation was not applied"; }
+<h1>Moderation was not applied</h1>
+<ul role="alert">
+@foreach (var issue in Model.Issues) { <li>@issue.Message</li> }
+</ul>
+<p><a asp-action="Index">Review the current listing before trying again</a></p>

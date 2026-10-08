@@ -1,0 +1,15 @@
+@model BashaHishab.Application.Tenancies.TenancyDetails
+@{ ViewData["Title"] = "Tenancy"; var t = Model.Tenancy; }
+<div class="dashboard-heading"><div><span class="eyebrow">TENANCY @t.Id</span><h1>@t.Property · @t.Unit</h1><p>@t.Status · Starts @t.StartDate · Rent BDT @t.Rent.ToString("N2")</p></div></div>
+<div class="d-flex flex-wrap gap-3"><a href="/bills">Bills</a><a href="/payments">Payments &amp; receipts</a><a href="/ledgers/@t.Id">Prepaid &amp; deposit</a><a href="/maintenance">Maintenance</a></div>
+@if (t.Status == "Active") {
+@if (User.IsInRole("landlord")) { <a class="btn btn-primary mt-3" href="/bills/create/@t.Id">Create monthly bill</a> }
+@if (User.IsInRole("tenant")) { <a class="btn btn-primary mt-3" href="/maintenance/open/@t.Id">Report a repair</a> }
+}
+@if (User.IsInRole("landlord") && t.Status != "Closed") {
+<form method="post" action="/tenancies/@t.Id/transition" class="dashboard-panel mt-4">@Html.AntiForgeryToken()<input type="hidden" name="ExpectedVersion" value="@t.Version" />
+@if (t.Status == "Pending") { <button name="Command" value="activate" class="btn btn-primary">Activate tenancy</button><button name="Command" value="cancel" class="btn btn-outline-primary">Cancel pending tenancy</button> }
+else { <label for="endDate">Move-out date</label><input id="endDate" class="form-control" name="EndDate" type="date" required /><button name="Command" value="close" class="btn btn-outline-primary mt-3">Close tenancy</button><p>Closure preserves all outstanding obligations and history.</p> }
+</form> }
+<partial name="~/Views/Shared/ModuleHistory.cshtml" model="Model.History" />
+

@@ -1,0 +1,46 @@
+@model BashaHishab.Web.ViewModels.Marketplace.PublicListingBrowse
+@using BashaHishab.Domain.Marketplace
+@using BashaHishab.Application.Marketplace
+@{ ViewData["Title"] = "Browse rentals"; ViewData["PublicDocument"] = true; ViewData["Description"] = "Explore currently available homes. Filter by location, rent, rooms, property type and intended audience."; }
+<component type="typeof(PublicHero)" render-mode="Static" />
+<h2 class="section-heading">Browse rentals</h2>
+<form id="rental-search" method="get" asp-action="Index" class="search-panel row g-3 mb-4">
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <div class="col-md-6"><label for="Location" class="form-label">Location · area or city/town</label>
+        <input id="Location" name="Location" value="@Model.Query.Location" maxlength="100" class="form-control" /></div>
+    <div class="col-md-3"><label for="MinPrice" class="form-label">Minimum rent (BDT)</label>
+        <input id="MinPrice" name="MinPrice" value="@Model.Query.MinPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture)" type="number" min="0" step="0.01" class="form-control" /></div>
+    <div class="col-md-3"><label for="MaxPrice" class="form-label">Maximum rent (BDT)</label>
+        <input id="MaxPrice" name="MaxPrice" value="@Model.Query.MaxPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture)" type="number" min="0" step="0.01" class="form-control" /></div>
+    <div class="col-md-3"><label for="Bedrooms" class="form-label">Bedrooms (exact count)</label>
+        <input id="Bedrooms" name="Bedrooms" value="@Model.Query.Bedrooms" type="number" min="1" step="1" class="form-control" /></div>
+    <div class="col-md-3"><label for="Bathrooms" class="form-label">Bathrooms (exact count)</label>
+        <input id="Bathrooms" name="Bathrooms" value="@Model.Query.Bathrooms" type="number" min="1" step="1" class="form-control" /></div>
+    <div class="col-md-3"><label for="PropertyType" class="form-label">Property type</label>
+        <input id="PropertyType" name="PropertyType" value="@Model.Query.PropertyType" maxlength="100" class="form-control" /></div>
+    <div class="col-md-3"><label for="Audience" class="form-label">For whom</label>
+        <select id="Audience" name="Audience" class="form-select">
+            <option value="">Any audience</option>
+            @foreach (var audience in Enum.GetValues<ListingAudienceType>())
+            { <option value="@audience" selected="@(Model.Query.Audience == audience)">@DraftRules.AudienceValue(audience)</option> }
+        </select></div>
+    <div class="search-actions"><button class="btn btn-primary" type="submit">Search rentals</button> <a asp-action="Index">Clear filters</a></div>
+</form>
+@if (Model.Results is { } results)
+{
+    <p class="results-summary"><strong>@results.Total</strong> matching listings <span>· Page @results.Query.Page</span></p>
+    @if (results.Items.Count == 0)
+    { <component type="typeof(EmptyState)" render-mode="Static" param-Title='@("No matching listings on this page.")' param-Description='@("Try changing your filters. Only rentals currently available for public browsing appear here.")' /> }
+    <div class="rental-grid">
+    @foreach (var listing in results.Items)
+    {
+        <component type="typeof(RentalCard)" render-mode="Static" param-Listing="@listing" />
+    }
+    </div>
+    <nav class="mt-4" aria-label="Listing pages">
+    @if (results.Query.Page > 1)
+    { <a asp-action="Index" asp-route-Location="@results.Query.Location" asp-route-MinPrice="@results.Query.MinPrice" asp-route-MaxPrice="@results.Query.MaxPrice" asp-route-Bedrooms="@results.Query.Bedrooms" asp-route-Bathrooms="@results.Query.Bathrooms" asp-route-PropertyType="@results.Query.PropertyType" asp-route-Audience="@results.Query.Audience" asp-route-Page="@(results.Query.Page - 1)" asp-route-PageSize="@results.Query.PageSize">Previous</a> }
+    @if ((long)results.Query.Page * results.Query.PageSize < results.Total)
+    { <a asp-action="Index" asp-route-Location="@results.Query.Location" asp-route-MinPrice="@results.Query.MinPrice" asp-route-MaxPrice="@results.Query.MaxPrice" asp-route-Bedrooms="@results.Query.Bedrooms" asp-route-Bathrooms="@results.Query.Bathrooms" asp-route-PropertyType="@results.Query.PropertyType" asp-route-Audience="@results.Query.Audience" asp-route-Page="@(results.Query.Page + 1)" asp-route-PageSize="@results.Query.PageSize">Next</a> }
+    </nav>
+}

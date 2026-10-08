@@ -1,0 +1,62 @@
+@using BashaHishab.Application.Accounts
+@using BashaHishab.Web.ViewModels.Accounts
+@inject IAuthenticatedUserContext CurrentUser
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@inject IConfiguration WebsiteConfiguration
+@using BashaHishab.Web.ViewModels.PublicWebsite
+@{
+    var currentPath = Context.Request.Path.Value ?? "/";
+    var errorPage = currentPath.StartsWith("/error", StringComparison.OrdinalIgnoreCase) || Context.Response.StatusCode >= 500;
+    var navigationActor = !errorPage && User.Identity?.IsAuthenticated == true ? await CurrentUser.GetActorAsync() : null;
+    var workspace = WorkspacePresentation.UsesWorkspace(navigationActor, currentPath);
+    var accountForm = currentPath.StartsWith("/account/login") || currentPath.StartsWith("/account/register");
+    var marketing = ViewData["Marketing"] is true;
+    var publicDocument = ViewData["PublicDocument"] is true;
+    var website = PublicWebsiteSettings.From(WebsiteConfiguration);
+    var description = ViewData["Description"] as string;
+    var canonical = publicDocument && website.BaseUrl is not null ? new Uri(website.BaseUrl, currentPath.TrimStart('/')).AbsoluteUri : null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · BashaHishab</title>
+    <meta name="robots" content="@(publicDocument && !Context.Request.QueryString.HasValue ? "index,follow" : "noindex,follow")" />
+    @if (publicDocument && description is not null)
+    {
+        <meta name="description" content="@description" />
+        <meta property="og:title" content="@ViewData["Title"] · BashaHishab" />
+        <meta property="og:description" content="@description" />
+        <meta property="og:type" content="website" />
+        @if (canonical is not null) { <link rel="canonical" href="@canonical" /><meta property="og:url" content="@canonical" /> }
+    }
+    <meta name="theme-color" content="#173d2a" />
+    <link rel="icon" type="image/png" href="~/brand/bashahishab-logo.png" />
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/public-website.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    @Html.AntiForgeryToken()
+    <component type="typeof(PlatformHeader)" render-mode="Static" param-Actor="@navigationActor" param-Path="@currentPath" param-AntiforgeryToken="@(Antiforgery.GetAndStoreTokens(Context).RequestToken)" />
+    <div class="@(workspace ? "workspace-layout" : accountForm ? "account-layout" : marketing ? "marketing-layout" : "public-layout")">
+        @if (workspace)
+        { <component type="typeof(WorkspaceNavigation)" render-mode="Static" param-Actor="@navigationActor" param-Path="@currentPath" /> }
+        @if (accountForm)
+        { <component type="typeof(AccountWelcome)" render-mode="Static" /> }
+        <main id="main-content" class="@(workspace ? "workspace-content" : accountForm ? "account-content" : "public-content")">
+            @if (workspace)
+            { <nav class="workspace-breadcrumb" aria-label="Breadcrumb"><a href="/dashboard">@WorkspacePresentation.Name(navigationActor) workspace</a><span aria-hidden="true">/</span><span aria-current="page">@ViewData["Title"]</span></nav> }
+            @RenderBody()
+        </main>
+    </div>
+    <component type="typeof(PlatformFooter)" render-mode="Static" />
+    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
+    <script type="module" src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/listing-images.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

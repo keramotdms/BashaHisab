@@ -1,0 +1,14 @@
+@model BashaHishab.Web.ViewModels.Accounts.LoginForm
+@{ ViewData["Title"] = "Sign in"; }
+<h1>Sign in</h1>
+<p>Welcome back. Your workspace is ready when you are.</p>
+<form asp-action="Login" asp-controller="Account" method="post" class="col-md-6">
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <input asp-for="ReturnUrl" type="hidden" />
+    <label asp-for="Identifier" class="form-label">Email or international phone number</label>
+    <input asp-for="Identifier" class="form-control mb-3" autocomplete="username" />
+    <label asp-for="Password" class="form-label"></label>
+    <input asp-for="Password" class="form-control mb-3" autocomplete="current-password" />
+    <button class="btn btn-primary" type="submit">Sign in</button>
+</form>
+<p class="mt-3">Create a <a href="/account/register/tenant">Tenant account</a> or <a href="/account/register/landlord">Landlord account</a>.</p>

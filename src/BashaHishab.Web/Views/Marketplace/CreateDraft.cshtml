@@ -1,0 +1,9 @@
+@model BashaHishab.Web.ViewModels.Marketplace.DraftFormPage
+@{ ViewData["Title"] = "Create Draft listing"; }
+<h1>Create Draft listing</h1>
+<p>@Model.Unit.PropertyName · @Model.Unit.UnitLabel</p>
+<p>@Model.Unit.Address · @Model.Unit.Area · @Model.Unit.CityTown</p>
+<p><a asp-action="Index">My Draft listings</a></p>
+<form asp-action="Create" asp-route-unitId="@Model.Unit.UnitId" method="post" class="col-md-7">
+    <partial name="~/Views/Marketplace/_DraftFields.cshtml" model="Model" />
+</form>

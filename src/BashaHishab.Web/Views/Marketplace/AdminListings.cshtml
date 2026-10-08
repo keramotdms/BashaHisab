@@ -1,0 +1,17 @@
+@model BashaHishab.Application.Administration.AdminListingPage
+@{ ViewData["Title"] = "Listing review"; }
+<h1>Listing review</h1>
+<p>@Model.Total listings · Page @Model.Query.Page</p>
+@foreach (var listing in Model.Items)
+{
+    <section class="border p-3 mb-3">
+        <h2 class="h5"><a asp-action="Details" asp-route-listingId="@listing.Id">@listing.Title</a></h2>
+        <p>@listing.PropertyName · @listing.UnitLabel · @listing.OwnerDisplayName</p>
+        <p>@listing.Status · BDT @listing.AdvertisedRent.ToString("0.00") · @listing.Availability · @listing.AvailableFrom?.ToString("yyyy-MM-dd")</p>
+    </section>
+}
+@if (Model.Items.Count == 0) { <p>No listings on this page.</p> }
+<nav aria-label="Admin listing pages">
+@if (Model.Query.Page > 1) { <a asp-route-page="@(Model.Query.Page - 1)" asp-route-pageSize="@Model.Query.PageSize">Previous</a> }
+@if ((long)Model.Query.Page * Model.Query.PageSize < Model.Total) { <a asp-route-page="@(Model.Query.Page + 1)" asp-route-pageSize="@Model.Query.PageSize">Next</a> }
+</nav>

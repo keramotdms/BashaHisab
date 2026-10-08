@@ -1,0 +1,5 @@
+@model BashaHishab.Application.Accounts.TenantSetupRequest
+@{ ViewData["Title"] = "Set up your tenant account"; }
+<section class="dashboard-panel"><h1>Your account. Your password.</h1><p>Create your own password using this secure invitation. Account approval and enabled status still control business access.</p>
+<div asp-validation-summary="All" class="text-danger"></div><form method="post" action="/account/tenant-setup">@Html.AntiForgeryToken()<input type="hidden" name="AccountId" value="@Model.AccountId" /><input type="hidden" name="Token" value="@Model.Token" /><label for="password">Your password</label><input id="password" name="Password" type="password" autocomplete="new-password" class="form-control" required /><p>Use the existing Identity password policy: upper- and lowercase letters, a digit and a non-alphanumeric character.</p><button class="btn btn-primary mt-3">Set my password</button></form></section>
+

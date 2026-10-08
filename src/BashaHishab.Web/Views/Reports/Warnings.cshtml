@@ -1,0 +1,7 @@
+@model BashaHishab.Application.Common.ModulePage<BashaHishab.Application.Reports.PayoutWarning>
+@{ ViewData["Title"] = "Payout warnings"; }
+<div class="dashboard-heading"><div><span class="eyebrow">REFUND / PAYOUT ATTENTION</span><h1>Refund/Payout Pending.</h1><p>Closed tenancies with a remaining prepaid or deposit balance.</p></div></div>
+@if (Model.Items.Count == 0) { <p>No pending payout warnings.</p> }
+@foreach (var w in Model.Items) { <section class="dashboard-panel mb-3"><h2>@w.Property · @w.Unit</h2><p>Tenancy @w.TenancyId · Closed @w.ClosedAt</p><p>Prepaid remaining BDT @w.PrepaidRemaining.ToString("N2") · Deposit remaining BDT @w.DepositRemaining.ToString("N2")</p>@if (User.IsInRole("landlord")) { <a href="/ledgers/@w.TenancyId">Record approved refund</a> }<p>The warning stays active until both remaining balances are fully refunded.</p></section> }
+<partial name="~/Views/Shared/ModulePagination.cshtml" model='@((Model.Page, Model.Total))' />
+
