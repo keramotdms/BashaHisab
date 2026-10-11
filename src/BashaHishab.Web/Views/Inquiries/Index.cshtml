@@ -1,7 +1,7 @@
 @model BashaHishab.Application.Common.ModulePage<BashaHishab.Application.Inquiries.InquiryView>
 @{ ViewData["Title"] = "Inquiries"; }
 <div class="dashboard-heading"><div><span class="eyebrow">PRIVATE RENTAL CONVERSATIONS</span><h1>Your inquiries</h1><p>Independent threads between the tenant and listing owner.</p></div></div>
-@if (Model.Items.Count == 0) { <p>No inquiries yet. Tenants can start one from an eligible public listing.</p> }
+@if (Model.Items.Count == 0) { <div class="production-empty"><h2>No conversations yet.</h2><p>An inquiry keeps the questions and replies attached to its rental listing.</p>@if (User.IsInRole("tenant")) { <a class="btn btn-outline-primary" href="/listings">Find a rental to ask about</a> } else if (User.IsInRole("landlord")) { <a class="btn btn-outline-primary" href="/owner/listings">View your listings</a> }</div> }
 @foreach (var i in Model.Items) { <a class="dashboard-row" href="/inquiries/@i.Id"><span><strong>@i.Title</strong><small>Listing: @i.ListingStatus</small></span><span class="status-pill">@i.Status</span></a> }
 <partial name="~/Views/Shared/ModulePagination.cshtml" model='@((Model.Page, Model.Total))' />
 

@@ -2,7 +2,7 @@
 @{ ViewData["Title"] = "Create unit"; }
 <h1>Create unit for @Model.Property.Name</h1>
 <a asp-controller="OwnerProperties" asp-action="Units" asp-route-propertyId="@Model.Property.Id">Back to units</a>
-<form asp-controller="OwnerProperties" asp-action="CreateUnit" asp-route-propertyId="@Model.Property.Id" method="post" class="col-md-7 mt-3">
+<form asp-controller="OwnerProperties" asp-action="CreateUnit" asp-route-propertyId="@Model.Property.Id" method="post" data-unsaved-form class="col-md-7 mt-3">
     <div asp-validation-summary="All" class="text-danger" role="alert"></div>
     <fieldset class="form-section"><legend>Unit &amp; rent</legend>
     <label asp-for="Form.UnitLabel" class="form-label">Unit label</label>

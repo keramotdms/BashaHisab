@@ -3,7 +3,7 @@
 <div class="dashboard-heading"><div><span class="eyebrow">TENANCY @Model.TenancyId</span><h1>Two balances. Clear boundaries.</h1><p>Prepaid rent and refundable deposits remain separate.</p></div></div>
 <div class="task-grid"><section class="dashboard-panel"><h2>Prepaid BDT @Model.PrepaidBalance.ToString("N2")</h2><p>Received − applied − refunded</p></section><section class="dashboard-panel"><h2>Deposit BDT @Model.DepositBalance.ToString("N2")</h2><p>Received − refunded. Deposits never pay monthly bills.</p></section></div>
 @if (User.IsInRole("landlord") && Model.TenancyStatus is "Active" or "Closed") {
-@foreach (var ledger in new[] { "prepaid", "deposit" }) { <form method="post" action="/ledgers/@Model.TenancyId/@ledger" class="dashboard-panel mt-3">@Html.AntiForgeryToken()<h2>Record @ledger entry</h2>
+@foreach (var ledger in new[] { "prepaid", "deposit" }) { <form method="post" action="/ledgers/@Model.TenancyId/@ledger" class="dashboard-panel mt-3" data-ledger-form data-confirm="Record this financial entry? Check its type, amount and tenancy before continuing.">@Html.AntiForgeryToken()<h2>Record @ledger entry</h2>
 <input name="TenancyId" type="hidden" value="@Model.TenancyId" /><input name="IdempotencyKey" type="hidden" value="@Guid.NewGuid()" />
 <label for="type-@ledger">Entry type</label><select id="type-@ledger" name="Type" class="form-select">@if (Model.TenancyStatus == "Active") { <option value="Received">Received</option>@if (ledger == "prepaid") { <option value="Applied">Applied</option> } }<option value="Refunded">Refunded</option></select>
 <label for="amount-@ledger">Amount (BDT)</label><input id="amount-@ledger" name="Amount" class="form-control" type="number" min="0.01" step="0.01" required />

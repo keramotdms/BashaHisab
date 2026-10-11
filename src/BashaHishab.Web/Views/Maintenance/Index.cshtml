@@ -1,7 +1,7 @@
 @model BashaHishab.Application.Common.ModulePage<BashaHishab.Application.Maintenance.MaintenanceView>
 @{ ViewData["Title"] = "Maintenance"; }
 <div class="dashboard-heading"><div><span class="eyebrow">REPAIRS &amp; PROGRESS</span><h1>Maintenance</h1><p>Every status change stays in the timeline.</p></div></div>
-@if (Model.Items.Count == 0) { <p>No requests yet. Tenants can report repairs from an Active tenancy.</p> }
+@if (Model.Items.Count == 0) { <div class="production-empty"><h2>No repair requests yet.</h2><p>Tenants can report an issue from an eligible Active tenancy. Updates and progress appear here.</p><a class="btn btn-outline-primary" href="/tenancies">Open rental relationships</a></div> }
 @foreach (var r in Model.Items) { <a href="/maintenance/@r.Id" class="dashboard-row"><span><strong>@r.Category · Tenancy @r.TenancyId</strong><small>@r.CreatedAt.ToString("yyyy-MM-dd")</small></span><span class="status-pill">@r.Status</span></a> }
 <partial name="~/Views/Shared/ModulePagination.cshtml" model='@((Model.Page, Model.Total))' />
 

@@ -3,7 +3,7 @@
 <h1>Create property</h1>
 <p class="page-description">Start with the place. Add its units next.</p>
 <a asp-controller="OwnerProperties" asp-action="Index">Back to my properties</a>
-<form asp-controller="OwnerProperties" asp-action="Create" method="post" class="col-md-7 mt-3">
+<form asp-controller="OwnerProperties" asp-action="Create" method="post" data-unsaved-form class="col-md-7 mt-3">
     <div asp-validation-summary="All" class="text-danger" role="alert"></div>
     <fieldset class="form-section"><legend>Property identity</legend>
     <label asp-for="Name" class="form-label">Property name</label>

@@ -2,5 +2,5 @@
 @{ ViewData["Title"] = "Report repair"; }
 <div class="dashboard-heading"><div><span class="eyebrow">@Model.Tenancy.Property / @Model.Tenancy.Unit</span><h1>What needs attention?</h1></div></div>
 <form method="post" class="dashboard-panel">@Html.AntiForgeryToken()<label for="category">Category</label><select id="category" name="Category" class="form-select">@foreach (var c in Enum.GetValues<BashaHishab.Domain.Maintenance.MaintenanceCategory>()) { <option value="@c">@c</option> }</select>
-<label for="description">Describe the issue</label><textarea id="description" name="Description" class="form-control" required rows="5"></textarea><button class="btn btn-primary mt-3">Open repair request</button></form>
+<label for="description">Describe the issue</label><textarea id="description" name="Description" class="form-control" required rows="5"></textarea><p class="form-help">Describe where the issue is and what needs attention. Avoid credentials or unrelated private information.</p><div class="production-form-actions"><a href="/tenancies/@Model.Tenancy.Id">Cancel</a><button class="btn btn-primary">Open repair request</button></div></form>
 

@@ -5,14 +5,14 @@
 <form method="post" asp-controller="Account" asp-action="Register" asp-route-role="@ViewData["RegistrationRole"]" class="col-md-6">
     <div asp-validation-summary="All" class="text-danger" role="alert"></div>
     <label asp-for="FullName" class="form-label">Full name</label>
-    <input asp-for="FullName" class="form-control mb-3" autocomplete="name" />
+    <input asp-for="FullName" required maxlength="120" class="form-control mb-3" autocomplete="name" />
     <label asp-for="PhoneNumber" class="form-label">International phone number</label>
-    <input asp-for="PhoneNumber" class="form-control mb-3" autocomplete="tel" placeholder="+880…" />
+    <input asp-for="PhoneNumber" required class="form-control mb-3" autocomplete="tel" placeholder="+880…" />
     <label asp-for="Email" class="form-label">Email (optional)</label>
-    <input asp-for="Email" class="form-control mb-3" autocomplete="email" />
+    <input asp-for="Email" type="email" maxlength="256" class="form-control mb-3" autocomplete="email" />
     <label asp-for="Password" class="form-label"></label>
-    <input asp-for="Password" class="form-control mb-3" autocomplete="new-password" />
+    <input asp-for="Password" required class="form-control mb-3" autocomplete="new-password" />
     <label asp-for="ConfirmPassword" class="form-label">Confirm password</label>
-    <input asp-for="ConfirmPassword" class="form-control mb-3" autocomplete="new-password" />
+    <input asp-for="ConfirmPassword" required class="form-control mb-3" autocomplete="new-password" />
     <button class="btn btn-primary" type="submit">Create account</button>
 </form>

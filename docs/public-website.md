@@ -70,3 +70,9 @@ The visible caption explicitly identifies it as editorial, not a property listin
 Provide the public support/privacy contact and approved HTTPS origin. Operator review remains necessary for the published privacy/terms text and still-unfinalized operational-log/backup retention. These pages describe actual current practices and do not invent legal jurisdiction, guarantees, pricing, immediate erasure or regulatory compliance. Email provider selection and account-deletion implementation remain separate work.
 
 Technical references: [Microsoft antiforgery](https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery?view=aspnetcore-10.0), [OWASP authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html), [W3C accessibility statements](https://www.w3.org/WAI/planning/statements/).
+
+## Public design edition 02
+
+The live public pages now have a scoped `public-website` visual layer: an editorial homepage image treatment, clearer search panel, neighborhood shortcuts using existing location filters, more legible rental cards, a labelled rental-record illustration, tenant/owner introductions and refined information-page typography. Browse explicitly explains the existing exact-count room filters; no normalized prototype filter semantics were introduced into the live backend.
+
+The CSS changes apply to public documents rather than dashboard forms. Small-screen rules stack search and information layouts, enlarge form inputs/touch targets and remove the sticky contents sidebar. Real listing eligibility, empty/error states, image handling, authentication and all database relationships are unchanged. No sample listings or fabricated property-verification claims were added to the live website. The separate `/design` prototype and its exported ZIP are unchanged by this edition.

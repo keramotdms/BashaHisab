@@ -3,7 +3,7 @@
 @using BashaHishab.Application.Marketplace
 @{ ViewData["Title"] = "Browse rentals"; ViewData["PublicDocument"] = true; ViewData["Description"] = "Explore currently available homes. Filter by location, rent, rooms, property type and intended audience."; }
 <component type="typeof(PublicHero)" render-mode="Static" />
-<h2 class="section-heading">Browse rentals</h2>
+<div class="browse-introduction"><h2 class="section-heading">Browse rentals</h2><p>Start with the essentials. Refine the details until it feels right.</p></div>
 <form id="rental-search" method="get" asp-action="Index" class="search-panel row g-3 mb-4">
     <div asp-validation-summary="All" class="text-danger" role="alert"></div>
     <div class="col-md-6"><label for="Location" class="form-label">Location · area or city/town</label>
@@ -24,11 +24,11 @@
             @foreach (var audience in Enum.GetValues<ListingAudienceType>())
             { <option value="@audience" selected="@(Model.Query.Audience == audience)">@DraftRules.AudienceValue(audience)</option> }
         </select></div>
-    <div class="search-actions"><button class="btn btn-primary" type="submit">Search rentals</button> <a asp-action="Index">Clear filters</a></div>
+    <div class="search-actions"><button class="btn btn-primary" type="submit">Search rentals ↗</button> <a asp-action="Index">Clear filters</a><span class="search-explanation">Room filters match the exact number you enter.</span></div>
 </form>
 @if (Model.Results is { } results)
 {
-    <p class="results-summary"><strong>@results.Total</strong> matching listings <span>· Page @results.Query.Page</span></p>
+    <div class="browse-results-heading"><p class="results-summary"><strong>@results.Total</strong> matching listings <span>· Page @results.Query.Page</span></p><a href="/rental-safety">A safer way to start →</a></div>
     @if (results.Items.Count == 0)
     { <component type="typeof(EmptyState)" render-mode="Static" param-Title='@("No matching listings on this page.")' param-Description='@("Try changing your filters. Only rentals currently available for public browsing appear here.")' /> }
     <div class="rental-grid">

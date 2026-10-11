@@ -9,12 +9,12 @@
     <section class="border p-3 mb-3">
         <h2 class="h5">Position @image.DisplayOrder</h2>
         <partial name="~/Views/Marketplace/_ListingImage.cshtml" model="image" />
-        <form asp-action="Replace" asp-route-listingId="@Model.Album.ListingId" asp-route-imageId="@image.Id" method="post" enctype="multipart/form-data">
+        <form asp-action="Replace" asp-route-listingId="@Model.Album.ListingId" asp-route-imageId="@image.Id" method="post" enctype="multipart/form-data" data-confirm="Replace this image? The old file will be permanently deleted.">
             <label>Replacement image <input type="file" name="File" accept="image/jpeg,image/png" required /></label>
             <label>Caption (optional) <input name="Caption" value="@image.Caption" maxlength="500" /></label>
             <button class="btn btn-secondary" type="submit">Replace permanently</button>
         </form>
-        <form asp-action="Remove" asp-route-listingId="@Model.Album.ListingId" asp-route-imageId="@image.Id" method="post" class="mt-2">
+        <form asp-action="Remove" asp-route-listingId="@Model.Album.ListingId" asp-route-imageId="@image.Id" method="post" class="mt-2" data-confirm="Remove this image permanently? This cannot be undone.">
             <p class="field-help">Replacing or removing this image permanently deletes the old file.</p>
             <button class="btn btn-outline-danger" type="submit">Remove permanently</button>
         </form>

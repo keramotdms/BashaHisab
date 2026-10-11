@@ -23,7 +23,7 @@
 {
     @if (ListingModerationRules.Allows(Model.Listing.Status, command))
     {
-        <form asp-action="@command.ToString()" asp-route-listingId="@Model.Listing.Id" method="post" class="border p-3 mt-3">
+        <form asp-action="@command.ToString()" asp-route-listingId="@Model.Listing.Id" method="post" data-confirm="Apply @command moderation to this listing? Its visibility will change and the required reason will be recorded in history." class="border p-3 mt-3">
             <input type="hidden" name="ExpectedVersion" value="@Model.ExpectedVersion" />
             <label class="form-label">@command reason (required)<textarea name="Reason" class="form-control" maxlength="500" required></textarea></label>
             <button class="btn btn-secondary" type="submit">@command listing</button>

@@ -1,3 +1,11 @@
 @model (int Page, long Total)
-<nav aria-label="Pages" class="d-flex gap-3 mt-4"><span>@Model.Total records · Page @Model.Page</span>@if (Model.Page > 1) { <a href="?page=@(Model.Page - 1)">Previous</a> }@if ((long)Model.Page * 25 < Model.Total) { <a href="?page=@(Model.Page + 1)">Next</a> }</nav>
+@{
+    string PageLink(int page)
+    {
+        var query = Context.Request.Query.ToDictionary(item => item.Key, item => (string?)item.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+        query["page"] = page.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(Context.Request.Path.Value ?? "/", query);
+    }
+}
+<nav aria-label="Record pages" class="production-pagination"><span>@Model.Total records · Page @Model.Page</span><div>@if (Model.Page > 1) { <a class="btn btn-outline-primary" href="@PageLink(Model.Page - 1)" rel="prev">← Previous</a> }@if ((long)Model.Page * 25 < Model.Total) { <a class="btn btn-outline-primary" href="@PageLink(Model.Page + 1)" rel="next">Next →</a> }</div></nav>
 

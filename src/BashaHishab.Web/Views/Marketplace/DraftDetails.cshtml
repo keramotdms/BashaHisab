@@ -18,7 +18,7 @@
 <p>This Draft is private and has not been published.</p>
 @if (!Model.Unit.IsOccupied)
 {
-    <form asp-controller="OwnerListingPublication" asp-action="Publish" asp-route-listingId="@Model.Id" method="post">
+    <form asp-controller="OwnerListingPublication" asp-action="Publish" asp-route-listingId="@Model.Id" method="post" data-confirm="Publish this Draft? The server will check current vacancy and competing listings before making it public.">
         <input type="hidden" name="ExpectedVersion" value="@Model.ExpectedVersion" />
         <button class="btn btn-primary" type="submit">Publish this Draft</button>
     </form>

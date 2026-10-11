@@ -1,6 +1,6 @@
 @model BashaHishab.Application.Reports.CollectionsReport
 @{ ViewData["Title"] = "Monthly collections"; }
 <div class="dashboard-heading"><div><span class="eyebrow">CONFIRMED COLLECTIONS / ASIA-DHAKA</span><h1>@Model.Month.ToString("MMMM yyyy")</h1><p>Operational collections, not accounting revenue.</p></div></div>
-<form method="get" class="d-flex gap-3"><label for="month">Reporting month (first day)</label><input id="month" name="Month" type="date" value="@Model.Month.ToString("yyyy-MM-dd")" required class="form-control" /><button class="btn btn-primary">View month</button></form>
+<form method="get" class="d-flex gap-3"><label for="month">Reporting month (first day)</label><input id="month" name="Month" type="date" data-first-day value="@Model.Month.ToString("yyyy-MM-dd")" required class="form-control" /><button class="btn btn-primary">View month</button></form>
 <section class="dashboard-panel mt-4"><h2>Gross rental collections BDT @Model.GrossRentalCollections.ToString("N2")</h2><dl><dt>Confirmed payments</dt><dd>@Model.ConfirmedPayments.ToString("N2")</dd><dt>Prepaid received</dt><dd>@Model.PrepaidReceived.ToString("N2")</dd><dt>Prepaid refunds (separate)</dt><dd>@Model.PrepaidRefunded.ToString("N2")</dd><dt>Deposits received (separate)</dt><dd>@Model.DepositsReceived.ToString("N2")</dd><dt>Deposits refunded (separate)</dt><dd>@Model.DepositsRefunded.ToString("N2")</dd></dl><p>Allocating already-collected prepaid rent does not count as a second collection.</p></section>
 

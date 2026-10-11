@@ -1,5 +1,5 @@
 @model BashaHishab.Application.Common.ValidationResult
 @{ ViewData["Title"] = "Action could not be completed"; }
 <div class="dashboard-heading"><div><span class="eyebrow">CHECK THIS ACTION</span><h1>Let's check the details.</h1><p>The operation was not committed.</p></div></div>
-<div class="dashboard-panel" role="alert"><ul>@foreach (var issue in Model.Issues) { <li>@issue.Message</li> }</ul><a href="/dashboard" class="btn btn-outline-primary">Return to dashboard</a></div>
+<div class="dashboard-panel" role="alert"><ul>@foreach (var issue in Model.Issues) { <li>@issue.Message</li> }</ul><div class="production-form-actions"><a href="/dashboard" class="btn btn-primary" data-return-to-form>Return to previous screen</a><a href="/dashboard" class="btn btn-outline-primary">Dashboard</a></div><p class="form-help">After a version conflict, refresh the record before trying again. Financial operations are never retried automatically.</p></div>
 

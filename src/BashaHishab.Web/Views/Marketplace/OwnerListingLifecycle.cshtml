@@ -13,14 +13,14 @@
 { <p><a asp-controller="OwnerDraftListings" asp-action="Details" asp-route-listingId="@Model.Listing.Id">Review and publish this Draft</a></p> }
 @if (ListingLifecycleRules.Allows(Model.Listing.Status, OwnerListingCommand.Pause))
 {
-    <form asp-action="Pause" asp-route-listingId="@Model.Listing.Id" method="post" class="mb-3">
+    <form asp-action="Pause" asp-route-listingId="@Model.Listing.Id" method="post" class="mb-3" data-confirm="Pause this listing? It will no longer appear in public browse or details.">
         <input type="hidden" name="ExpectedVersion" value="@Model.ExpectedVersion" />
         <button class="btn btn-secondary" type="submit">Pause listing</button>
     </form>
 }
 @if (ListingLifecycleRules.Allows(Model.Listing.Status, OwnerListingCommand.Close))
 {
-    <form asp-action="Close" asp-route-listingId="@Model.Listing.Id" method="post">
+    <form asp-action="Close" asp-route-listingId="@Model.Listing.Id" method="post" data-confirm="Close this listing? Its lifecycle history will be preserved.">
         <input type="hidden" name="ExpectedVersion" value="@Model.ExpectedVersion" />
         <button class="btn btn-outline-danger" type="submit">Close listing</button>
     </form>

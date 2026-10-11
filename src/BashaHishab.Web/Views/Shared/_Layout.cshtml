@@ -9,7 +9,7 @@
     var errorPage = currentPath.StartsWith("/error", StringComparison.OrdinalIgnoreCase) || Context.Response.StatusCode >= 500;
     var navigationActor = !errorPage && User.Identity?.IsAuthenticated == true ? await CurrentUser.GetActorAsync() : null;
     var workspace = WorkspacePresentation.UsesWorkspace(navigationActor, currentPath);
-    var accountForm = currentPath.StartsWith("/account/login") || currentPath.StartsWith("/account/register");
+    var accountForm = currentPath.StartsWith("/account/login") || currentPath.StartsWith("/account/register") || currentPath.StartsWith("/account/tenant-setup");
     var marketing = ViewData["Marketing"] is true;
     var publicDocument = ViewData["PublicDocument"] is true;
     var website = PublicWebsiteSettings.From(WebsiteConfiguration);
@@ -37,8 +37,9 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/public-website.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/production-workspace.css" asp-append-version="true" />
 </head>
-<body>
+<body class="@(publicDocument ? "public-website" : "")">
     <a class="skip-link" href="#main-content">Skip to content</a>
     @Html.AntiForgeryToken()
     <component type="typeof(PlatformHeader)" render-mode="Static" param-Actor="@navigationActor" param-Path="@currentPath" param-AntiforgeryToken="@(Antiforgery.GetAndStoreTokens(Context).RequestToken)" />
@@ -57,6 +58,7 @@
     <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
     <script type="module" src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/listing-images.js" asp-append-version="true" defer></script>
+    <script src="~/js/production-workspace.js" asp-append-version="true" defer></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
