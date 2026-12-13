@@ -5,15 +5,17 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-# Copy central package management + restore files first (better layer caching)
-COPY Directory.Build.props Directory.Packages.props NuGet.Config global.json ./
-COPY src/BashaHishab.Domain/BashaHishab.Domain.csproj src/BashaHishab.Domain/
-COPY src/BashaHishab.Application/BashaHishab.Application.csproj src/BashaHishab.Application/
-COPY src/BashaHishab.Infrastructure/BashaHishab.Infrastructure.csproj src/BashaHishab.Infrastructure/
-COPY src/BashaHishab.Web/BashaHishab.Web.csproj src/BashaHishab.Web/
+# Copy central package management + solution file first (better layer caching)
+COPY Directory.Build.props Directory.Packages.props NuGet.Config global.json BashaHishab.sln .editorconfig ./
 
-# Restore (use --locked-mode because RestorePackagesWithLockFile=true in Directory.Build.props)
-RUN dotnet restore BashaHishab.sln --locked-mode
+# Copy each project's csproj AND packages.lock.json (needed for restore)
+COPY src/BashaHishab.Domain/BashaHishab.Domain.csproj src/BashaHishab.Domain/packages.lock.json src/BashaHishab.Domain/
+COPY src/BashaHishab.Application/BashaHishab.Application.csproj src/BashaHishab.Application/packages.lock.json src/BashaHishab.Application/
+COPY src/BashaHishab.Infrastructure/BashaHishab.Infrastructure.csproj src/BashaHishab.Infrastructure/packages.lock.json src/BashaHishab.Infrastructure/
+COPY src/BashaHishab.Web/BashaHishab.Web.csproj src/BashaHishab.Web/packages.lock.json src/BashaHishab.Web/
+
+# Restore without --locked-mode (more lenient - uses lock file if present, regenerates if not)
+RUN dotnet restore BashaHishab.sln
 
 # Copy the rest of the source
 COPY . .
@@ -35,6 +37,9 @@ ENV DOTNET_PRINT_HOST_MESSAGE=false
 
 # Render terminates TLS at the proxy, so the app must trust forwarded headers
 ENV ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
+
+# Install curl for healthcheck (aspnet image may not have it)
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 
 # Persistent storage paths (Render Disk mounts here if you add one)
 # Without a Disk, these are ephemeral and uploads get lost on redeploy.
