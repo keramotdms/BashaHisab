@@ -1,0 +1,50 @@
+# Render Blueprint - https://render.com/docs/blueprint-spec
+# After committing this file to your GitHub repo, go to:
+#   Render Dashboard -> New -> Blueprint -> select this repo
+# Render will read this file and create the service for you.
+# You will still need to fill in the environment variables (secrets) manually.
+
+services:
+  - type: web
+    name: bashahisab
+    runtime: docker
+    plan: free          # change to 'starter' if you need a persistent Disk
+    region: singapore   # closest to BD; pick oregon/frankfurt if you prefer
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    autoDeploy: true
+    # Environment variables are set in the Render dashboard (Settings -> Environment).
+    # Render marks which ones are secrets. Do NOT put secrets in this file.
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ASPNETCORE_URLS
+        value: http://0.0.0.0:10000
+      - key: AllowedHosts
+        value: bashahisab.onrender.com   # replace with your actual Render URL after first deploy
+      - key: ConnectionStrings__DefaultConnection
+        sync: false                      # secret - set in dashboard
+      - key: Media__StoragePath
+        value: /app/media
+      - key: DataProtection__KeyPath
+        value: /app/dataprotection-keys
+      - key: PublicWebsite__OperatorName
+        value: BashaHishab
+      - key: PublicWebsite__SupportEmail
+        sync: false                      # set in dashboard
+      - key: PublicWebsite__PrivacyEmail
+        sync: false                      # set in dashboard
+      - key: PublicWebsite__BaseUrl
+        sync: false                      # set after first deploy (your Render URL)
+      - key: TenantInvitations__PublicOrigin
+        sync: false                      # set after first deploy
+      - key: Security__InquiryWritesPerMinute
+        value: "60"
+    # Optional: add a persistent disk for media uploads (paid plans only)
+    # disks:
+    #   - name: media
+    #     mountPath: /app/media
+    #     sizeGB: 1
+    #   - name: dataprotection
+    #     mountPath: /app/dataprotection-keys
+    #     sizeGB: 1
