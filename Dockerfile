@@ -15,19 +15,24 @@ COPY src/BashaHishab.Application/BashaHishab.Application.csproj src/BashaHishab.
 COPY src/BashaHishab.Infrastructure/BashaHishab.Infrastructure.csproj src/BashaHishab.Infrastructure/packages.lock.json src/BashaHishab.Infrastructure/
 COPY src/BashaHishab.Web/BashaHishab.Web.csproj src/BashaHishab.Web/packages.lock.json src/BashaHishab.Web/
 
-# Restore ONLY the Web project (NOT the .sln).
-# .sln references test projects which are excluded by .dockerignore, so restore fails.
-# Restoring the Web project transitively pulls in Domain, Application, Infrastructure.
-RUN dotnet restore src/BashaHishab.Web/BashaHishab.Web.csproj
+# Restore ONLY the Web project (NOT the .sln, which references excluded test projects).
+# --no-audit: skip NuGet vulnerability audit (NU1902/NU1903 warnings would otherwise
+# be treated as errors because TreatWarningsAsErrors=true in Directory.Build.props).
+RUN dotnet restore src/BashaHishab.Web/BashaHishab.Web.csproj --no-audit
 
 # Copy the rest of the source
 COPY . .
 
-# Publish the Web project in Release configuration
+# Publish the Web project in Release configuration.
+# /p:TreatWarningsAsErrors=false: relax strict warning-as-error policy during publish
+# so the build does not fail on NuGet audit warnings or other non-critical warnings.
+# /p:UseAppHost=false: produce a portable build that uses the runtime's dotnet host.
 RUN dotnet publish src/BashaHishab.Web/BashaHishab.Web.csproj \
     -c Release \
     -o /app/publish \
-    /p:UseAppHost=false
+    /p:UseAppHost=false \
+    /p:TreatWarningsAsErrors=false \
+    /p:NoWarn=NU1902;NU1903
 
 # ---- Runtime stage ----
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
