@@ -9,13 +9,16 @@ WORKDIR /src
 COPY Directory.Build.props Directory.Packages.props NuGet.Config global.json BashaHishab.sln .editorconfig ./
 
 # Copy each project's csproj AND packages.lock.json (needed for restore)
+# We only copy the 4 production projects - tests are excluded via .dockerignore
 COPY src/BashaHishab.Domain/BashaHishab.Domain.csproj src/BashaHishab.Domain/packages.lock.json src/BashaHishab.Domain/
 COPY src/BashaHishab.Application/BashaHishab.Application.csproj src/BashaHishab.Application/packages.lock.json src/BashaHishab.Application/
 COPY src/BashaHishab.Infrastructure/BashaHishab.Infrastructure.csproj src/BashaHishab.Infrastructure/packages.lock.json src/BashaHishab.Infrastructure/
 COPY src/BashaHishab.Web/BashaHishab.Web.csproj src/BashaHishab.Web/packages.lock.json src/BashaHishab.Web/
 
-# Restore without --locked-mode (more lenient - uses lock file if present, regenerates if not)
-RUN dotnet restore BashaHishab.sln
+# Restore ONLY the Web project (NOT the .sln).
+# .sln references test projects which are excluded by .dockerignore, so restore fails.
+# Restoring the Web project transitively pulls in Domain, Application, Infrastructure.
+RUN dotnet restore src/BashaHishab.Web/BashaHishab.Web.csproj
 
 # Copy the rest of the source
 COPY . .
@@ -38,7 +41,7 @@ ENV DOTNET_PRINT_HOST_MESSAGE=false
 # Render terminates TLS at the proxy, so the app must trust forwarded headers
 ENV ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
 
-# Install curl for healthcheck (aspnet image may not have it)
+# Install curl for healthcheck (aspnet image does not include it by default)
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 
 # Persistent storage paths (Render Disk mounts here if you add one)
