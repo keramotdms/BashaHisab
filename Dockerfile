@@ -9,30 +9,30 @@ WORKDIR /src
 COPY Directory.Build.props Directory.Packages.props NuGet.Config global.json BashaHishab.sln .editorconfig ./
 
 # Copy each project's csproj AND packages.lock.json (needed for restore)
-# We only copy the 4 production projects - tests are excluded via .dockerignore
 COPY src/BashaHishab.Domain/BashaHishab.Domain.csproj src/BashaHishab.Domain/packages.lock.json src/BashaHishab.Domain/
 COPY src/BashaHishab.Application/BashaHishab.Application.csproj src/BashaHishab.Application/packages.lock.json src/BashaHishab.Application/
 COPY src/BashaHishab.Infrastructure/BashaHishab.Infrastructure.csproj src/BashaHishab.Infrastructure/packages.lock.json src/BashaHishab.Infrastructure/
 COPY src/BashaHishab.Web/BashaHishab.Web.csproj src/BashaHishab.Web/packages.lock.json src/BashaHishab.Web/
 
 # Restore ONLY the Web project (NOT the .sln, which references excluded test projects).
-# --no-audit: skip NuGet vulnerability audit (NU1902/NU1903 warnings would otherwise
-# be treated as errors because TreatWarningsAsErrors=true in Directory.Build.props).
-RUN dotnet restore src/BashaHishab.Web/BashaHishab.Web.csproj --no-audit
+# Suppress NU1902/NU1903 (NuGet vulnerability audit warnings) so they are not treated
+# as errors (TreatWarningsAsErrors=true in Directory.Build.props would otherwise fail the build).
+RUN dotnet restore src/BashaHishab.Web/BashaHishab.Web.csproj -p:NoWarn=NU1902 -p:NoWarn=NU1903
 
 # Copy the rest of the source
 COPY . .
 
 # Publish the Web project in Release configuration.
-# /p:TreatWarningsAsErrors=false: relax strict warning-as-error policy during publish
-# so the build does not fail on NuGet audit warnings or other non-critical warnings.
+# /p:TreatWarningsAsErrors=false: relax strict warning-as-error policy during publish.
+# /p:NoWarn=NU1902;NU1903: suppress NuGet audit warnings.
 # /p:UseAppHost=false: produce a portable build that uses the runtime's dotnet host.
 RUN dotnet publish src/BashaHishab.Web/BashaHishab.Web.csproj \
     -c Release \
     -o /app/publish \
     /p:UseAppHost=false \
     /p:TreatWarningsAsErrors=false \
-    /p:NoWarn=NU1902;NU1903
+    /p:NoWarn=NU1902 \
+    /p:NoWarn=NU1903
 
 # ---- Runtime stage ----
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
