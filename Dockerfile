@@ -28,7 +28,11 @@ RUN dotnet publish src/BashaHishab.Web/BashaHishab.Web.csproj \
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 
-ENV ASPNETCORE_URLS=http://0.0.0.0:10000
+# IMPORTANT: Do NOT set ASPNETCORE_URLS.
+# Render sets HTTP_PORTS env var (default 8080), and .NET 10's aspnet image
+# automatically binds to whatever port HTTP_PORTS specifies.
+# If we also set ASPNETCORE_URLS=http://0.0.0.0:10000, there's a conflict
+# and Kestrel throws TaskCanceledException on startup (BindAsync fails).
 ENV ASPNETCORE_ENVIRONMENT=Production
 ENV ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
 ENV DOTNET_PRINT_HOST_MESSAGE=false
@@ -39,6 +43,7 @@ RUN mkdir -p /app/media /app/dataprotection-keys
 
 COPY --from=build /app/publish ./
 
-EXPOSE 10000
+# Render auto-detects the listening port from HTTP_PORTS env var.
+EXPOSE 8080
 
 ENTRYPOINT ["dotnet", "BashaHishab.Web.dll"]
