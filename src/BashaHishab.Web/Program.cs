@@ -18,6 +18,19 @@ builder.Services.AddFoundation(builder.Configuration);
 
 var app = builder.Build();
 
+// Platform health endpoint for hosting-platform deploys (Render, etc.).
+// Registered BEFORE the HTTPS redirection middleware so it is never redirected,
+// and it does not touch the database, so it returns 200 immediately.
+app.Map("/health", healthApp =>
+{
+    healthApp.Run(async context =>
+    {
+        context.Response.StatusCode = 200;
+        context.Response.ContentType = "text/plain";
+        await context.Response.WriteAsync("Healthy");
+    });
+});
+
 app.UseExceptionHandler("/error/500");
 
 if (!app.Environment.IsDevelopment())
