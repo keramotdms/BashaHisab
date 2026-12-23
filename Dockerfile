@@ -1,7 +1,10 @@
-# BashaHishab Dockerfile - FINAL WORKING VERSION for Render
-# Key principle: DO NOT set ASPNETCORE_URLS. Render sets HTTP_PORTS=8080
-# and .NET 10 auto-binds to it. Setting ASPNETCORE_URLS overrides this,
-# causing the app to bind to a wrong port that Render's health check can't reach.
+# BashaHishab Dockerfile for Render
+# Render injects a PORT env var at runtime (default 10000) and expects the
+# app to bind 0.0.0.0:$PORT. The aspnet base image defaults to port 8080
+# (ASPNETCORE_HTTP_PORTS), which is NOT Render's port, so the entrypoint
+# below sets ASPNETCORE_URLS from $PORT when the container starts.
+# Note: ENV ASPNETCORE_URLS=http://+:${PORT} would NOT work, because Docker
+# expands ${...} at image build time, before Render injects PORT.
 
 # ---- Build stage ----
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
@@ -31,12 +34,6 @@ RUN dotnet publish src/BashaHishab.Web/BashaHishab.Web.csproj \
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 
-# CRITICAL: Do NOT set ASPNETCORE_URLS.
-# Render sets HTTP_PORTS env var (default 8080), and .NET 10's aspnet image
-# automatically binds to whatever HTTP_PORTS specifies.
-# If we set ASPNETCORE_URLS, it overrides HTTP_PORTS, the app binds to the
-# wrong port, and Render's health check times out.
-
 ENV ASPNETCORE_ENVIRONMENT=Production
 ENV ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
 ENV DOTNET_PRINT_HOST_MESSAGE=false
@@ -49,8 +46,10 @@ RUN mkdir -p /app/media /app/dataprotection-keys
 
 COPY --from=build /app/publish ./
 
-# Render auto-detects the port from HTTP_PORTS env var.
-# Default Render web service port is 8080.
-EXPOSE 8080
+# Documentation only; Render routes to $PORT (default 10000).
+EXPOSE 10000
 
-ENTRYPOINT ["dotnet", "BashaHishab.Web.dll"]
+# Bind to Render's runtime PORT on all interfaces. The 8080 fallback is
+# only for local `docker run` without PORT set. `exec` keeps dotnet as
+# PID 1 so Render's stop signals reach the app directly.
+ENTRYPOINT ["sh", "-c", "ASPNETCORE_URLS=http://0.0.0.0:${PORT:-8080} exec dotnet BashaHishab.Web.dll"]
