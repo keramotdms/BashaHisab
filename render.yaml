@@ -16,8 +16,13 @@ services:
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
+      # MUST be "*": Render's health check hits /health via an internal
+      # address, not the public hostname. A strict AllowedHosts value makes
+      # ASP.NET Core host filtering return 400 before /health runs, so the
+      # deploy times out. Render's edge proxy only forwards traffic for
+      # this service's own hostname, so "*" is safe here.
       - key: AllowedHosts
-        value: bashahisab-owc2.onrender.com
+        value: "*"
       - key: ConnectionStrings__DefaultConnection
         sync: false
       - key: Media__StoragePath
