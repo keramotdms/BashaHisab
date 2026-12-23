@@ -51,5 +51,7 @@ EXPOSE 10000
 
 # Bind to Render's runtime PORT on all interfaces. The 8080 fallback is
 # only for local `docker run` without PORT set. `exec` keeps dotnet as
-# PID 1 so Render's stop signals reach the app directly.
-ENTRYPOINT ["sh", "-c", "ASPNETCORE_URLS=http://0.0.0.0:${PORT:-8080} exec dotnet BashaHishab.Web.dll"]
+# PID 1 so Render's stop signals reach the app directly. Unsetting the
+# base image's ASPNETCORE_HTTP(S)_PORTS avoids the harmless
+# "Overriding HTTP_PORTS" startup warning.
+ENTRYPOINT ["sh", "-c", "unset ASPNETCORE_HTTP_PORTS ASPNETCORE_HTTPS_PORTS; ASPNETCORE_URLS=http://0.0.0.0:${PORT:-8080} exec dotnet BashaHishab.Web.dll"]
